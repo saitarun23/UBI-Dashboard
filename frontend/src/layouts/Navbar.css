@@ -1,0 +1,240 @@
+/* Navbar.css */
+.navbar {
+  background: white !important;
+  box-shadow: 0 1px 0 #e2e8f0, 0 8px 20px rgba(15, 23, 42, 0.05) !important;
+  color: #0f172a !important;
+  left: var(--sidebar-w) !important;
+  width: calc(100% - var(--sidebar-w)) !important;
+  border-left: 1px solid #e2e8f0;
+  transition: left 0.3s ease, width 0.3s ease;
+}
+
+.erp-layout.collapsed .navbar {
+  left: var(--sidebar-w-collapsed) !important;
+  width: calc(100% - var(--sidebar-w-collapsed)) !important;
+}
+
+/* .navbar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(
+    90deg,
+    #6366f1, #22c55e, #a855f7, #f59e0b, #0ea5e9,
+    #f97316, #14b8a6, #ec4899, #84cc16, #d946ef, #64748b
+  );
+} */
+
+.navbar .MuiToolbar-root {
+  height: 75px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 24px;
+}
+
+.navbar-left {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+
+.mobile-menu {
+  display: none !important;
+  color: #0f172a !important;
+}
+
+@media (max-width: 900px) {
+  .navbar,
+  .erp-layout.collapsed .navbar {
+    left: 0 !important;
+    width: 100% !important;
+    border-left: none;
+  }
+  .mobile-menu {
+    display: block !important;
+  }
+}
+
+/* Page badge — shows current module, color-matched to the sidebar */
+.page-badge {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--badge-color) 10%, white);
+  font-size: 13px;
+  font-weight: 600;
+  color: #0f172a;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.page-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--badge-color);
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--badge-color) 22%, transparent);
+  flex-shrink: 0;
+}
+
+.nav-divider {
+  width: 1px;
+  height: 26px;
+  background: #e2e8f0;
+  flex-shrink: 0;
+}
+
+/* Search */
+.search-box {
+  height: 42px;
+  width: 260px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: #f1f5f9;
+  padding: 0 14px;
+  border-radius: 12px;
+  color: #64748b;
+  transition: 0.2s;
+  border: 1px solid transparent;
+}
+
+.search-box:focus-within {
+  background: white;
+  border-color: #6366f1;
+  box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.12);
+}
+
+.search-box svg {
+  flex-shrink: 0;
+  color: #94a3b8;
+}
+.search-box:focus-within svg {
+  color: #6366f1;
+}
+
+.search-box input {
+  border: none;
+  outline: none;
+  background: transparent;
+  width: 100%;
+  font-size: 13px;
+  color: #0f172a;
+}
+
+/* Actions */
+.navbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.nav-icon {
+  color: #475569 !important;
+  transition: 0.2s;
+}
+.nav-icon:hover {
+  background: #eff6ff !important;
+  color: #6366f1 !important;
+}
+
+.notification {
+  position: relative;
+}
+.notification span {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #ef4444;
+  border-radius: 50%;
+  top: 8px;
+  right: 10px;
+  animation: pulse-dot 2s infinite;
+}
+@keyframes pulse-dot {
+  0% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0.5); }
+  70% { box-shadow: 0 0 0 6px rgba(239, 68, 68, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(239, 68, 68, 0); }
+}
+
+/* Profile */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 5px 10px;
+  cursor: pointer;
+  border-radius: 12px;
+  transition: 0.2s;
+}
+.profile:hover {
+  background: #f1f5f9;
+}
+
+.avatar {
+  background: linear-gradient(135deg, #6366f1, #ec4899) !important;
+  width: 40px !important;
+  height: 40px !important;
+}
+
+.profile-text h4 {
+  margin: 0;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: #0f172a;
+}
+.profile-text p {
+  margin: 0;
+  font-size: 11.5px;
+  color: #64748b;
+}
+.profile-chevron {
+  color: #94a3b8;
+}
+
+@media (max-width: 760px) {
+  .page-badge span:last-child {
+    display: none;
+  }
+  .nav-divider:first-of-type {
+    display: none;
+  }
+}
+
+@media (max-width: 700px) {
+  .search-box {
+    display: none;
+  }
+  .profile-text {
+    display: none;
+  }
+}
+
+/* Profile dropdown */
+.profile-menu {
+  margin-top: 10px !important;
+  border-radius: 14px !important;
+  min-width: 180px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15) !important;
+}
+.profile-item {
+  display: flex !important;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px !important;
+  color: #334155 !important;
+  padding: 12px 18px !important;
+}
+.profile-item svg {
+  color: #6366f1;
+}
+.profile-item:hover {
+  background: #eff6ff !important;
+  color: #6366f1 !important;
+}

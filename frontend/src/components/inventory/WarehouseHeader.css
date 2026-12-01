@@ -1,0 +1,233 @@
+/* =========================================================
+   WAREHOUSE HEADER — teal / packaging plant identity
+========================================================= */
+
+.wh-header {
+  position: relative;
+  overflow: hidden;
+
+  background: linear-gradient(135deg, #0f766e 0%, #0d9488 45%, #0891b2 100%);
+
+  border-radius: 26px;
+  padding: 28px 30px;
+
+  color: white;
+
+  box-shadow: 0 16px 40px -12px rgba(15, 118, 110, 0.45);
+
+  margin-bottom: 24px;
+}
+
+.wh-header-glow {
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.wh-top {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.wh-title {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.wh-icon {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 18px;
+
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(2px);
+}
+
+.wh-eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+
+  padding: 3px 10px;
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.18);
+
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.wh-title h2 {
+  margin: 0;
+  font-size: 24px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.wh-title p {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+}
+
+.wh-info {
+  display: flex;
+  gap: 26px;
+}
+
+.wh-info-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wh-info-item svg {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.wh-info-item span {
+  display: block;
+  color: rgba(255, 255, 255, 0.75);
+  font-size: 11px;
+}
+
+.wh-info-item strong {
+  font-size: 13.5px;
+  font-weight: 700;
+}
+
+/* STRIP */
+
+.wh-strip {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  margin-top: 24px;
+}
+
+.wh-strip-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  padding: 12px 16px;
+
+  border-radius: 15px;
+
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(2px);
+}
+
+.wh-strip-icon {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 10px;
+
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.wh-strip-item strong {
+  display: block;
+  font-size: 13.5px;
+  font-weight: 800;
+}
+
+.wh-strip-item span {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 10.5px;
+}
+
+/* CAPACITY */
+
+.wh-capacity {
+  position: relative;
+  z-index: 1;
+
+  margin-top: 24px;
+  padding-top: 20px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.wh-capacity-header {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.wh-capacity-header h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.wh-capacity-header strong {
+  font-size: 20px;
+  font-weight: 800;
+}
+
+.wh-capacity-bar {
+  height: 12px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.wh-capacity-fill {
+  height: 100%;
+  border-radius: 20px;
+  background: linear-gradient(90deg, #fde68a, #fbbf24);
+}
+
+.wh-capacity p {
+  margin: 10px 0 0;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 12px;
+}
+
+@media (max-width: 800px) {
+  .wh-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .wh-info {
+    gap: 18px;
+  }
+
+  .wh-strip {
+    gap: 10px;
+  }
+}

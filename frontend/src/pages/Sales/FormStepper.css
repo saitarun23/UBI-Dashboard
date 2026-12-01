@@ -1,0 +1,107 @@
+/* =========================================================
+   FORM STEPPER — DESIGN TOKENS
+   Used inside modal wizards; color prop picks the accent
+========================================================= */
+
+.form-stepper {
+  display: flex;
+  align-items: center;
+  padding: 18px 23px;
+  border-bottom: 1px solid #e2e8f0;
+  background: linear-gradient(180deg, #fafbff, #f8fafc);
+}
+
+.form-stepper-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.form-stepper-circle {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #eef2f7;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 800;
+  border: 2px solid transparent;
+  transition: 0.25s ease;
+}
+
+.form-stepper-item span {
+  font-size: 11px;
+  font-weight: 700;
+  color: #94a3b8;
+  white-space: nowrap;
+  transition: color 0.25s ease;
+}
+
+.form-stepper-item.active span {
+  color: #0f172a;
+}
+
+.form-stepper-item.done span {
+  color: #059669;
+}
+
+.form-stepper-line {
+  flex: 1;
+  height: 2px;
+  min-width: 20px;
+  margin: 0 10px;
+  border-radius: 999px;
+  background: #e2e8f0;
+  transition: background 0.25s ease;
+}
+
+.form-stepper-line.done {
+  background: linear-gradient(90deg, #34d399, #059669);
+}
+
+/* =========================================
+   DONE — every color variant shares the same emerald "done" state
+========================================= */
+
+.form-stepper-item.done .form-stepper-circle {
+  background: linear-gradient(135deg, #34d399, #059669);
+  color: white;
+  box-shadow: 0 6px 14px -3px rgba(5, 150, 105, 0.45);
+}
+
+/* =========================================
+   ACTIVE — color variants
+========================================= */
+
+.form-stepper.blue .form-stepper-item.active .form-stepper-circle {
+  background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+  color: white;
+  box-shadow: 0 0 0 4px #dbeafe, 0 6px 14px -3px rgba(37, 99, 235, 0.45);
+}
+
+.form-stepper.purple .form-stepper-item.active .form-stepper-circle {
+  background: linear-gradient(135deg, #a78bfa, #7c3aed);
+  color: white;
+  box-shadow: 0 0 0 4px #ede9fe, 0 6px 14px -3px rgba(124, 58, 237, 0.45);
+}
+
+.form-stepper.green .form-stepper-item.active .form-stepper-circle {
+  background: linear-gradient(135deg, #34d399, #059669);
+  color: white;
+  box-shadow: 0 0 0 4px #d1fae5, 0 6px 14px -3px rgba(5, 150, 105, 0.45);
+}
+
+@media (max-width: 700px) {
+  .form-stepper {
+    overflow-x: auto;
+  }
+
+  .form-stepper-line {
+    min-width: 26px;
+  }
+}

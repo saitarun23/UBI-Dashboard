@@ -1,0 +1,122 @@
+.ai-card-wrapper {
+  background: white;
+  padding: 26px;
+  border-radius: 24px;
+  margin-bottom: 22px;
+
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+}
+
+.ai-title {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+
+.ai-brain {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 13px;
+
+  background: linear-gradient(135deg, #a78bfa, #7c3aed);
+  color: white;
+
+  box-shadow: 0 8px 18px rgba(124, 58, 237, 0.3);
+}
+
+.ai-title h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ai-title p {
+  margin: 5px 0 0;
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.ai-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+}
+
+.ai-card {
+  min-height: 168px;
+  padding: 22px 18px;
+
+  border-radius: 20px;
+
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+
+  transition: 0.2s ease;
+}
+
+.ai-card:hover {
+  transform: translateY(-4px);
+}
+
+.ai-icon {
+  width: 56px;
+  height: 56px;
+
+  border-radius: 50%;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  margin-bottom: 15px;
+}
+
+.ai-content h3 {
+  margin: 0 0 8px;
+  font-size: 14.5px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ai-content p {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.55;
+  color: #475569;
+}
+
+.ai-card.danger { background: #fff1f2; border: 1px solid #fecdd3; }
+.danger .ai-icon { background: #fee2e2; color: #dc2626; }
+
+.ai-card.warning { background: #fffbeb; border: 1px solid #fde68a; }
+.warning .ai-icon { background: #fef3c7; color: #d97706; }
+
+.ai-card.info { background: #f5f3ff; border: 1px solid #ddd6fe; }
+.info .ai-icon { background: #ede9fe; color: #7c3aed; }
+
+.ai-card.success { background: #f0fdf4; border: 1px solid #bbf7d0; }
+.success .ai-icon { background: #dcfce7; color: #16a34a; }
+
+@media (max-width: 1200px) {
+  .ai-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .ai-cards {
+    grid-template-columns: 1fr;
+  }
+}

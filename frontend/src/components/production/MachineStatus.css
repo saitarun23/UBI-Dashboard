@@ -1,0 +1,199 @@
+/* =========================================================
+   MACHINE STATUS BOARD
+========================================================= */
+
+.ms-board {
+  background: white;
+  padding: 26px;
+  border-radius: 24px;
+
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 8px 26px rgba(15, 23, 42, 0.05);
+}
+
+.ms-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-bottom: 24px;
+}
+
+.ms-header h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 800;
+  color: #0f172a;
+}
+
+.ms-header p {
+  color: #64748b;
+  margin-top: 6px;
+  font-size: 12.5px;
+}
+
+.ms-count {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+
+  background: #eef2ff;
+  color: #4338ca;
+  padding: 11px 18px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 12.5px;
+}
+
+.ms-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.ms-row {
+  display: flex;
+  background: #fafafa;
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid #edf2f7;
+  transition: 0.2s ease;
+}
+
+.ms-row:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 12px 26px rgba(15, 23, 42, 0.08);
+}
+
+.ms-strip {
+  width: 7px;
+}
+
+.ms-row.running .ms-strip {
+  background: linear-gradient(180deg, #4ade80, #16a34a);
+}
+
+.ms-row.maintenance .ms-strip {
+  background: linear-gradient(180deg, #fbbf24, #d97706);
+}
+
+.ms-row.waiting .ms-strip {
+  background: linear-gradient(180deg, #60a5fa, #2563eb);
+}
+
+.ms-main {
+  flex: 1;
+  padding: 20px 22px;
+}
+
+.ms-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ms-code {
+  display: inline-block;
+  background: #e2e8f0;
+  padding: 4px 11px;
+  border-radius: 20px;
+  font-size: 11px;
+  font-weight: 800;
+  margin-bottom: 9px;
+  color: #475569;
+}
+
+.ms-top h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+  color: #1e293b;
+}
+
+.ms-top p {
+  margin-top: 5px;
+  color: #64748b;
+  font-size: 12.5px;
+}
+
+.ms-status-badge {
+  padding: 9px 16px;
+  border-radius: 50px;
+  font-weight: 700;
+  font-size: 11.5px;
+}
+
+.ms-status-badge.running {
+  background: #dcfce7;
+  color: #15803d;
+}
+
+.ms-status-badge.maintenance {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.ms-status-badge.waiting {
+  background: #dbeafe;
+  color: #1d4ed8;
+}
+
+.ms-progress {
+  height: 9px;
+  background: #e2e8f0;
+  border-radius: 50px;
+  overflow: hidden;
+  margin: 18px 0;
+}
+
+.ms-progress-fill {
+  height: 100%;
+  border-radius: 50px;
+  transition: width 0.4s ease;
+}
+
+.ms-progress-fill.running {
+  background: linear-gradient(90deg, #4ade80, #16a34a);
+}
+
+.ms-progress-fill.maintenance {
+  background: linear-gradient(90deg, #fbbf24, #d97706);
+}
+
+.ms-progress-fill.waiting {
+  background: linear-gradient(90deg, #60a5fa, #2563eb);
+}
+
+.ms-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 20px;
+}
+
+.ms-bottom span {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #475569;
+  font-weight: 600;
+  font-size: 12px;
+}
+
+.ms-bottom svg {
+  color: #94a3b8;
+}
+
+@media (max-width: 700px) {
+  .ms-bottom {
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ms-header {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

@@ -1,0 +1,383 @@
+/* Sidebar.css */
+.sidebar {
+  width: var(--sidebar-w);
+  min-width: var(--sidebar-w);
+  height: 100vh;
+  position: fixed;
+  left: 0;
+  top: 0;
+  background: #ffffff;
+  color: #0f172a;
+  border-right: 1px solid #e2e8f0;
+  box-shadow: 4px 0 24px rgba(15, 23, 42, 0.04);
+  z-index: 1300;
+  transition: width 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  overflow: visible;
+}
+
+.sidebar.collapsed {
+  width: var(--sidebar-w-collapsed);
+  min-width: var(--sidebar-w-collapsed);
+  overflow: visible;
+}
+
+.sidebar-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.sidebar-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.sidebar-scroll::-webkit-scrollbar-track {
+  background: #ffffff;
+}
+.sidebar-scroll::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 10px;
+}
+
+/* Collapse/expand tab */
+.collapse-toggle {
+  position: absolute;
+  top: 92px;
+  right: -13px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #475569;
+  cursor: pointer;
+  z-index: 1301;
+  transition: 0.2s;
+}
+.collapse-toggle:hover {
+  color: #6366f1;
+  border-color: #6366f1;
+}
+
+.sidebar-close {
+  display: none;
+}
+
+/* Logo */
+.sidebar-logo {
+  display: flex;
+  padding: 22px 20px;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid #e2e8f0;
+  padding-bottom: 20px;
+  transition: 0.2s;
+}
+
+.sidebar.collapsed .sidebar-logo {
+  justify-content: center;
+  padding: 22px 10px 20px;
+}
+
+.sidebar.collapsed .logo-text {
+  display: none;
+}
+
+.logo-img {
+  width: 45px;
+  height: 45px;
+  border-radius: 14px;
+  object-fit: contain;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 6px 16px rgba(15, 23, 42, 0.08);
+  flex-shrink: 0;
+}
+
+.sidebar-logo h3 {
+  margin: 0;
+  font-size: 18px;
+  color: #0f172a;
+}
+.sidebar-logo p {
+  margin: 0;
+  font-size: 12px;
+  color: #64748b;
+}
+
+.sidebar-menu {
+  padding: 10px 12px 30px;
+}
+.sidebar.collapsed .sidebar-menu {
+  padding: 10px 8px 30px;
+}
+
+/* Icon chip */
+.icon-chip {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-right: 12px;
+  background: var(--chip-bg);
+  transition: background 0.2s ease, transform 0.2s ease, box-shadow 0.2s ease;
+}
+.sidebar.collapsed .icon-chip {
+  margin-right: 0;
+}
+
+.icon-chip svg {
+  width: 18px;
+  height: 18px;
+  color: var(--chip-color);
+  transition: color 0.2s ease;
+}
+
+/* Menu row */
+.menu-item {
+  color: #475569 !important;
+  border-radius: 12px !important;
+  margin-bottom: 4px !important;
+  padding: 9px 12px !important;
+  transition: background 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+}
+.sidebar.collapsed .menu-item {
+  justify-content: center;
+  padding: 10px !important;
+}
+.sidebar.collapsed .MuiListItemText-root,
+.sidebar.collapsed .chevron {
+  display: none;
+}
+
+/* HOVER — bold, colorful preview: solid chip + saturated tint + accent bar */
+/* .menu-item:hover {
+  background: color-mix(in srgb, var(--item-color) 16%, #ffffff) !important;
+  color: var(--item-color) !important;
+  box-shadow: inset 3px 0 0 color-mix(in srgb, var(--item-color) 70%, transparent);
+} */
+.menu-item:hover .icon-chip {
+  background: var(--item-color) !important;
+  box-shadow: 0 4px 10px color-mix(in srgb, var(--item-color) 45%, transparent);
+  transform: translateY(-1px);
+}
+.menu-item:hover .icon-chip svg {
+  color: #ffffff !important;
+}
+.menu-item:hover .MuiListItemText-primary {
+  color: var(--item-color) !important;
+  font-weight: 600;
+}
+.menu-item:hover .chevron {
+  color: var(--item-color);
+}
+
+.chevron {
+  color: #94a3b8;
+  flex-shrink: 0;
+  transition: color 0.2s ease;
+}
+
+/* ACTIVE = solid fill, reserved for "you are here" — stays the strongest state */
+.menu-item.active {
+  background: color-mix(in srgb, var(--item-color) 14%, white) !important;
+  color: var(--item-color) !important;
+  font-weight: 600;
+  box-shadow: inset 3px 0 0 var(--item-color);
+}
+.sidebar.collapsed .menu-item.active {
+  box-shadow: none;
+}
+.menu-item.active .MuiListItemText-primary {
+  color: var(--item-color) !important;
+  font-weight: 600;
+}
+.menu-item.active .icon-chip {
+  background: var(--item-color) !important;
+}
+.menu-item.active .icon-chip svg {
+  color: #ffffff !important;
+}
+
+.menu-item.parent-active {
+  color: #0f172a !important;
+  font-weight: 600;
+}
+.menu-item.parent-active .icon-chip {
+  background: var(--item-color) !important;
+}
+.menu-item.parent-active .icon-chip svg {
+  color: #ffffff !important;
+}
+
+/* Sub menu (expanded mode) */
+.submenu {
+  padding-left: 58px !important;
+  padding-top: 7px !important;
+  padding-bottom: 7px !important;
+  color: #64748b !important;
+  border-radius: 10px !important;
+  margin-bottom: 2px !important;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.submenu .MuiListItemIcon-root {
+  min-width: 32px !important;
+}
+.submenu .MuiListItemIcon-root svg {
+  width: 16px;
+  height: 16px;
+  color: #94a3b8 !important;
+  transition: color 0.2s ease;
+}
+.submenu:hover {
+  background: color-mix(in srgb, var(--item-color) 14%, #ffffff) !important;
+  color: var(--item-color) !important;
+}
+.submenu:hover .MuiListItemIcon-root svg {
+  color: var(--item-color) !important;
+}
+.submenu.active {
+  color: var(--item-color) !important;
+  background: color-mix(in srgb, var(--item-color) 12%, white) !important;
+  font-weight: 600;
+}
+.submenu.active .MuiListItemIcon-root svg {
+  color: var(--item-color) !important;
+}
+.submenu.active .MuiListItemText-primary {
+  color: var(--item-color) !important;
+  font-weight: 600;
+}
+
+/* Flyout (collapsed mode) */
+.menu-group.collapsed-group {
+  position: relative;
+}
+.flyout-panel {
+  position: absolute;
+  left: 100%;
+  top: 0;
+  margin-left: 8px;
+  min-width: 220px;
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  box-shadow: 0 12px 32px rgba(15, 23, 42, 0.14);
+  padding: 10px;
+  opacity: 0;
+  transform: translateX(-8px);
+  pointer-events: none;
+  transition: 0.18s ease;
+  z-index: 1400;
+}
+.menu-group.collapsed-group:hover .flyout-panel {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+}
+.flyout-title {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #94a3b8;
+  padding: 4px 10px 10px;
+}
+.flyout-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  padding: 9px 10px;
+  border-radius: 8px;
+  font-size: 13.5px;
+  color: #475569;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.flyout-item svg {
+  width: 16px;
+  height: 16px;
+  color: #94a3b8;
+  transition: color 0.2s ease;
+}
+.flyout-item:hover {
+  background: color-mix(in srgb, var(--item-color) 16%, #ffffff);
+  color: var(--item-color);
+}
+.flyout-item:hover svg {
+  color: var(--item-color);
+}
+.flyout-item.active {
+  color: var(--item-color);
+  font-weight: 600;
+  background: color-mix(in srgb, var(--item-color) 12%, white);
+}
+.flyout-item.active svg {
+  color: var(--item-color);
+}
+
+/* Mobile drawer */
+.sidebar-backdrop {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  .collapse-toggle {
+    display: none;
+  }
+  .sidebar {
+    width: var(--sidebar-w) !important;
+    min-width: var(--sidebar-w) !important;
+    transform: translateX(-100%);
+    transition: transform 0.3s ease;
+  }
+  .sidebar.mobile-open {
+    transform: translateX(0);
+  }
+  .sidebar.collapsed .logo-text,
+  .sidebar.collapsed .MuiListItemText-root,
+  .sidebar.collapsed .chevron {
+    display: flex !important;
+  }
+  .sidebar-close {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #f1f5f9;
+    border: none;
+    color: #475569;
+    border-radius: 8px;
+    width: 32px;
+    height: 32px;
+    margin-left: auto;
+    cursor: pointer;
+  }
+  .sidebar-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.45);
+    opacity: 0;
+    pointer-events: none;
+    transition: 0.25s;
+    z-index: 1250;
+  }
+  .sidebar-backdrop.show {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}

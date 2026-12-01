@@ -1,0 +1,15 @@
+.inventory-page {
+  padding: 26px;
+
+  background: linear-gradient(180deg, #f0fdfa 0%, #f8fafc 320px);
+
+  min-height: 100vh;
+
+  box-sizing: border-box;
+}
+
+@media (max-width: 650px) {
+  .inventory-page {
+    padding: 15px;
+  }
+}

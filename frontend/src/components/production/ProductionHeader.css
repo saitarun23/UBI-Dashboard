@@ -1,0 +1,159 @@
+/* =========================================================
+   PRODUCTION HEADER — indigo / factory identity
+========================================================= */
+
+.ph-header {
+  position: relative;
+  overflow: hidden;
+
+  background: linear-gradient(135deg, #4338ca 0%, #4f46e5 45%, #6366f1 100%);
+
+  border-radius: 26px;
+  padding: 28px 30px;
+
+  color: white;
+
+  box-shadow: 0 16px 40px -12px rgba(67, 56, 202, 0.45);
+}
+
+.ph-glow {
+  position: absolute;
+  top: -60px;
+  right: -60px;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  pointer-events: none;
+}
+
+.ph-top {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.ph-left {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.ph-logo {
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  border-radius: 18px;
+
+  background: rgba(255, 255, 255, 0.18);
+  backdrop-filter: blur(2px);
+}
+
+.ph-eyebrow {
+  display: inline-block;
+  margin-bottom: 6px;
+
+  padding: 3px 10px;
+  border-radius: 999px;
+
+  background: rgba(255, 255, 255, 0.18);
+
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.ph-left h1 {
+  margin: 0;
+  font-size: 25px;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+}
+
+.ph-left p {
+  margin: 6px 0 0;
+  color: rgba(255, 255, 255, 0.85);
+  font-size: 13px;
+}
+
+.ph-right {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.ph-chip {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+
+  padding: 11px 17px;
+  border-radius: 30px;
+
+  background: rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(2px);
+
+  font-size: 12.5px;
+  font-weight: 700;
+}
+
+.ph-chip.live {
+  background: rgba(74, 222, 128, 0.22);
+  color: #dcfce7;
+}
+
+.ph-strip {
+  position: relative;
+  z-index: 1;
+
+  display: flex;
+  gap: 14px;
+  flex-wrap: wrap;
+
+  margin-top: 24px;
+  padding-top: 20px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.ph-strip-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  padding: 10px 16px;
+  border-radius: 14px;
+
+  background: rgba(255, 255, 255, 0.14);
+}
+
+.ph-strip-item strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 800;
+}
+
+.ph-strip-item span {
+  display: block;
+  margin-top: 2px;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: 10.5px;
+}
+
+@media (max-width: 800px) {
+  .ph-top {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
