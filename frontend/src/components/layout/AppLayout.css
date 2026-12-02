@@ -1,0 +1,26 @@
+.app-shell {
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(168, 85, 247, 0.12), transparent 60%),
+    radial-gradient(700px 400px at 100% 100%, rgba(34, 211, 238, 0.07), transparent 60%),
+    var(--bg);
+}
+
+.app-main {
+  margin-left: var(--sidebar-w);
+  min-height: 100vh;
+}
+
+.app-content {
+  padding: 26px 28px 40px;
+  max-width: 1600px;
+}
+
+@media (max-width: 1024px) {
+  .app-main {
+    margin-left: 0;
+  }
+  .app-content {
+    padding: 20px 16px 32px;
+  }
+}
