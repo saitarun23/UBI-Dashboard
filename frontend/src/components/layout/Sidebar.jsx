@@ -2,6 +2,7 @@ import { NavLink } from "react-router-dom";
 import { X } from "lucide-react";
 import logo from "../../assets/logo.png"; // change the extension if your logo is .svg / .jpg
 import { navigation } from "../../data/navigation";
+import { moduleColor } from "../../data/moduleColors";
 import "./Sidebar.css";
 
 export default function Sidebar({ open, onClose }) {
@@ -16,9 +17,13 @@ export default function Sidebar({ open, onClose }) {
           <img src={logo} alt="Company logo" className="sidebar-logo" />
           <div className="sidebar-brand-text">
             <span className="brand-name">Urmila Bhupathi Raju</span>
-            <span className="brand-sub">Industries ERP</span>
+            <span className="brand-sub">Flexible Roto Print&Pack</span>
           </div>
-          <button className="sidebar-close" onClick={onClose} aria-label="Close menu">
+          <button
+            className="sidebar-close"
+            onClick={onClose}
+            aria-label="Close menu"
+          >
             <X size={18} />
           </button>
         </div>
@@ -33,13 +38,18 @@ export default function Sidebar({ open, onClose }) {
                   <NavLink
                     key={item.path}
                     to={item.path}
+                    title={item.description}
                     end={item.path === "/"}
                     onClick={onClose}
                     className={({ isActive }) =>
                       `nav-link ${isActive ? "active" : ""}`
                     }
                   >
-                    <Icon size={17} strokeWidth={1.9} />
+                    <span
+                      className={`nav-ico grad-${moduleColor[item.path] || "indigo"}`}
+                    >
+                      <Icon size={15} strokeWidth={2} />
+                    </span>
                     <span>{item.label}</span>
                   </NavLink>
                 );

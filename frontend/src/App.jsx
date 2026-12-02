@@ -1,8 +1,14 @@
 import { Routes, Route } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard/Dashboard";
+import Sales from "./pages/Sales/Sales";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
+
+// Add each new module page here as we build it
+const pages = {
+  "/sales": <Sales />,
+};
 
 export default function App() {
   return (
@@ -12,7 +18,7 @@ export default function App() {
         {allModules
           .filter((m) => m.path !== "/")
           .map((m) => (
-            <Route key={m.path} path={m.path} element={<ModulePlaceholder />} />
+            <Route key={m.path} path={m.path} element={pages[m.path] || <ModulePlaceholder />} />
           ))}
       </Route>
     </Routes>

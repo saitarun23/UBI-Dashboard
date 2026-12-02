@@ -116,3 +116,55 @@ p {
   background: var(--primary-soft);
   color: var(--pink);
 }
+/* Shared helpers */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+}
+
+.mono {
+  font-family: ui-monospace, "Cascadia Code", Consolas, monospace;
+  color: var(--cyan);
+  font-size: 12.5px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+@media (max-width: 1100px) {
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 420px) {
+  .stats-grid {
+    grid-template-columns: 1fr;
+  }
+}
+/* Colour palette: every department has its own colour */
+:root {
+  --c-violet: linear-gradient(135deg, #b25cf5 0%, #7c3aed 100%);
+  --c-blue: linear-gradient(135deg, #4d8dff 0%, #1d4ed8 100%);
+  --c-cyan: linear-gradient(135deg, #22d3ee 0%, #0e7490 100%);
+  --c-teal: linear-gradient(135deg, #2dd4bf 0%, #0f766e 100%);
+  --c-green: linear-gradient(135deg, #34d399 0%, #047857 100%);
+  --c-yellow: linear-gradient(135deg, #fbbf24 0%, #b45309 100%);
+  --c-orange: linear-gradient(135deg, #fb923c 0%, #c2410c 100%);
+  --c-pink: linear-gradient(135deg, #f472b6 0%, #be185d 100%);
+  --c-rose: linear-gradient(135deg, #fb7185 0%, #be123c 100%);
+  --c-indigo: linear-gradient(135deg, #818cf8 0%, #4338ca 100%);
+}
+
+.grad-violet { background: var(--c-violet); }
+.grad-blue   { background: var(--c-blue); }
+.grad-cyan   { background: var(--c-cyan); }
+.grad-teal   { background: var(--c-teal); }
+.grad-green  { background: var(--c-green); }
+.grad-yellow { background: var(--c-yellow); }
+.grad-orange { background: var(--c-orange); }
+.grad-pink   { background: var(--c-pink); }
+.grad-rose   { background: var(--c-rose); }
+.grad-indigo { background: var(--c-indigo); }

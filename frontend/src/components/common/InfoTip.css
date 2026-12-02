@@ -1,0 +1,71 @@
+.infotip {
+  position: relative;
+  display: inline-flex;
+  margin-left: 6px;
+  vertical-align: middle;
+}
+
+.infotip-btn {
+  width: 20px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  color: inherit;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.85;
+}
+
+.infotip-btn:hover,
+.infotip-btn:focus-visible {
+  opacity: 1;
+  background: rgba(255, 255, 255, 0.25);
+}
+
+.infotip-pop {
+  display: none;
+  position: absolute;
+  top: calc(100% + 8px);
+  z-index: 60;
+  width: max-content;
+  max-width: min(260px, 72vw);
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #080b1a;
+  border: 1px solid var(--border);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+  color: var(--text-soft);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.5;
+  text-align: left;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.infotip-pop strong {
+  display: block;
+  margin-bottom: 2px;
+  color: #fff;
+  font-size: 12.5px;
+}
+
+.pop-start {
+  left: 0;
+}
+.pop-end {
+  right: 0;
+}
+
+.infotip.open .infotip-pop {
+  display: block;
+}
+
+@media (hover: hover) {
+  .infotip:hover .infotip-pop {
+    display: block;
+  }
+}

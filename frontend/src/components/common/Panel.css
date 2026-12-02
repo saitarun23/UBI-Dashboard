@@ -42,3 +42,19 @@
   flex: 1;
   min-width: 0;
 }
+.panel-head h3 {
+  display: flex;
+  align-items: center;
+  color: var(--text);
+}
+
+.panel-head h3 .infotip {
+  color: var(--muted);
+}
+
+.panel-action a {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: var(--pink);
+}

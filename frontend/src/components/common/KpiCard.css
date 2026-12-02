@@ -1,14 +1,33 @@
 .kpi {
+  position: relative;
   border-radius: var(--radius);
   padding: 18px 20px;
   display: flex;
   flex-direction: column;
   gap: 8px;
   min-height: 140px;
-  position: relative;
-  overflow: hidden;
   border: 1px solid var(--border);
   background: var(--surface);
+}
+
+/* decoration is clipped separately so the info popup is never cut off */
+.kpi-deco {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.kpi-deco::after {
+  content: "";
+  position: absolute;
+  right: -30px;
+  bottom: -40px;
+  width: 130px;
+  height: 130px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.08);
 }
 
 .kpi-purple {
@@ -23,27 +42,19 @@
   color: #fff;
 }
 
-.kpi::after {
-  content: "";
-  position: absolute;
-  right: -30px;
-  bottom: -40px;
-  width: 130px;
-  height: 130px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.08);
-}
-
 .kpi-top {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
 }
 
 .kpi-title {
+  display: inline-flex;
+  align-items: center;
   font-size: 12.5px;
   font-weight: 600;
-  opacity: 0.9;
 }
 
 .kpi-icon {
@@ -54,6 +65,7 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .kpi-dark .kpi-icon {
@@ -62,25 +74,26 @@
 }
 
 .kpi-value {
-  font-size: 30px;
+  position: relative;
+  font-size: clamp(24px, 3vw, 30px);
   font-weight: 800;
   letter-spacing: -0.02em;
   line-height: 1.1;
 }
 
 .kpi-bottom {
+  position: relative;
   margin-top: auto;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 8px;
   font-size: 12px;
-  position: relative;
-  z-index: 1;
 }
 
 .kpi-sub {
-  opacity: 0.85;
+  opacity: 0.9;
 }
 
 .kpi-dark .kpi-sub {

@@ -23,6 +23,7 @@ export const heroKpis = [
     trendUp: true,
     icon: "sales",
     variant: "purple",
+    help: "Total value of goods sold and invoiced today. The percentage compares with yesterday. L means lakh (1,00,000).",
   },
   {
     id: "production",
@@ -33,40 +34,70 @@ export const heroKpis = [
     trendUp: true,
     icon: "production",
     variant: "cyan",
+    help: "How much we really produced compared with the plan. 100% means the plan was fully met. Above 85% is healthy. T means tonnes.",
   },
   {
     id: "receivables",
-    title: "Receivables",
+    title: "Money to Receive",
     value: formatCompactINR(8420000),
     sub: "18 invoices, 5 overdue",
     trend: "-4.2%",
     trendUp: false,
     icon: "receivables",
     variant: "dark",
+    help: "Also called Receivables. Money customers still owe us for invoices already sent. Overdue means the payment date has passed.",
   },
   {
     id: "payables",
-    title: "Payables",
+    title: "Money to Pay",
     value: formatCompactINR(5310000),
     sub: "Due this week: 6 bills",
     trend: "+2.0%",
     trendUp: false,
     icon: "payables",
     variant: "dark",
+    help: "Also called Payables. Money we still owe to suppliers for material and services.",
   },
 ];
 
 export const quickStats = [
-  { id: "orders", label: "Open Sales Orders", value: 24, icon: "orders", tone: "purple" },
-  { id: "quotes", label: "Pending Quotations", value: 9, icon: "quotes", tone: "blue" },
-  { id: "jobs", label: "Delayed Jobs", value: 4, icon: "jobs", tone: "red" },
-  { id: "machines", label: "Machines Down", value: 2, icon: "machines", tone: "amber" },
-  { id: "stock", label: "Low-Stock Materials", value: 7, icon: "stock", tone: "red" },
-  { id: "qc", label: "QC Holds", value: 3, icon: "qc", tone: "amber" },
-  { id: "present", label: "Employees Present", value: "112/124", icon: "hr", tone: "green" },
-  { id: "approvals", label: "Pending Approvals", value: 11, icon: "approvals", tone: "purple" },
+  { id: "orders", label: "Open Sales Orders", value: 24, icon: "orders", tone: "purple", to: "/sales",
+    help: "Customer orders we accepted that are not fully delivered yet." },
+  { id: "quotes", label: "Pending Quotations", value: 9, icon: "quotes", tone: "blue", to: "/sales",
+    help: "Price offers sent to customers who have not replied yet." },
+  { id: "jobs", label: "Delayed Jobs", value: 4, icon: "jobs", tone: "red", to: "/planning",
+    help: "Production jobs running behind their delivery date." },
+  { id: "machines", label: "Machines Down", value: 2, icon: "machines", tone: "amber", to: "/maintenance",
+    help: "Machines that are stopped because of a breakdown or repair." },
+  { id: "stock", label: "Low-Stock Materials", value: 7, icon: "stock", tone: "red", to: "/inventory",
+    help: "Materials below the reorder level. Purchase should order them soon." },
+  { id: "qc", label: "QC Holds", value: 3, icon: "qc", tone: "amber", to: "/quality",
+    help: "Batches stopped because they did not pass the quality check." },
+  { id: "present", label: "Employees Present", value: "112/124", icon: "hr", tone: "green", to: "/hr",
+    help: "Employees who marked attendance today, out of the total employees." },
+  { id: "approvals", label: "Pending Approvals", value: 11, icon: "approvals", tone: "purple", to: "/approvals",
+    help: "Requests waiting for a manager's approval: purchases, quotations, payroll and so on." },
 ];
 
+export const panelHelp = {
+  salesProduction:
+    "Purple is how much we sold. Blue is how much we produced. If sales stay above production for a long time, deliveries may become late.",
+  cashFlow:
+    "Green is money received from customers. Pink is money paid out. Green above pink means we are earning more than we spend.",
+  processOutput:
+    "Shows which factory process produced how much today: printing, lamination, slitting or pouching.",
+  expenses:
+    "Where this month's money went: electricity, gas, rent, bank EMI, maintenance and office costs.",
+  weekly: "Total production in tonnes for each day of this week.",
+  jobs: "Jobs that are late or stopped. Stuck At tells you which step is the problem.",
+  machines:
+    "Running means working. Idle means switched off but healthy. Breakdown means it needs repair. The bar shows how busy the machine is.",
+  alerts:
+    "Automatic warnings: low stock, machine faults, safety inspections and payments due. Red is the most urgent.",
+  approvals: "Items waiting for your decision. Click Review to open and approve them.",
+  budget:
+    "Compares what we planned to spend with what we really spent. Red means we spent more than planned. Green means we saved.",
+};
 export const salesVsProduction = [
   { month: "Jan", sales: 62, production: 55 },
   { month: "Feb", sales: 58, production: 60 },

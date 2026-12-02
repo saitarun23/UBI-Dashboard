@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Link } from "react-router-dom";
 import {
   AreaChart,
   Area,
@@ -15,6 +16,7 @@ import {
   Legend,
 } from "recharts";
 import {
+  LayoutDashboard,
   ClipboardList,
   FileText,
   AlertTriangle,
@@ -30,13 +32,22 @@ import {
   Landmark,
   Layers,
   CalendarDays,
+  Factory,
+  BellRing,
 } from "lucide-react";
 import Panel from "../../components/common/Panel";
 import KpiCard from "../../components/common/KpiCard";
+import StatCard from "../../components/common/StatCard";
+import PageHeader from "../../components/common/PageHeader";
+import DataTable from "../../components/common/DataTable";
+import StatusBadge from "../../components/common/StatusBadge";
+
+import WorkflowGuide from "./WorkflowGuide";
 import {
   plants,
   heroKpis,
   quickStats,
+  panelHelp,
   salesVsProduction,
   cashFlow,
   processOutput,
@@ -82,32 +93,40 @@ const tooltipStyle = {
 
 const axisTick = { fill: "#8189b3", fontSize: 11 };
 
-const statusBadge = (status) => {
-  if (status === "Delayed") return "badge badge-red";
-  if (status === "On Hold") return "badge badge-amber";
-  return "badge badge-green";
-};
+const jobColumns = [
+  { key: "job", label: "Job No.", className: "mono" },
+  { key: "customer", label: "Customer" },
+  { key: "product", label: "Product", className: "muted" },
+  { key: "stage", label: "Stuck At" },
+  { key: "due", label: "Due Date" },
+  {
+    key: "status",
+    label: "Status",
+    render: (value, row) => <StatusBadge status={value} label={`${value} (${row.delay})`} />,
+  },
+];
 
-const machineBadge = (status) => {
-  if (status === "Running") return "badge badge-green";
-  if (status === "Breakdown") return "badge badge-red";
-  return "badge badge-amber";
-};
+const statValue = (id) => quickStats.find((s) => s.id === id)?.value;
 
 export default function Dashboard() {
   const [plant, setPlant] = useState(plants[0]);
   const [period, setPeriod] = useState("This Month");
 
   const totalExpense = expenseBreakdown.reduce((sum, e) => sum + e.value, 0);
+  const today = new Date().toLocaleDateString("en-IN", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+    year: "numeric",
+  });
 
   return (
     <div className="dash">
-      {/* Header */}
-      <div className="dash-head">
-        <div>
-          <h1>Management Dashboard</h1>
-          <p>Live view of sales, production, stock, finance and people across the company.</p>
-        </div>
+      <PageHeader
+        icon={LayoutDashboard}
+        title="Management Dashboard"
+        description={`${today}. A simple summary of sales, factory, stock, money and people.`}
+      >
         <div className="dash-filters">
           <label className="filter">
             <CalendarDays size={15} />
@@ -119,7 +138,7 @@ export default function Dashboard() {
             </select>
           </label>
           <label className="filter">
-            <Factory15 />
+            <Factory size={15} />
             <select value={plant} onChange={(e) => setPlant(e.target.value)}>
               {plants.map((p) => (
                 <option key={p}>{p}</option>
@@ -127,41 +146,46 @@ export default function Dashboard() {
             </select>
           </label>
         </div>
+      </PageHeader>
+
+      <div className="attention">
+        <BellRing size={20} />
+        <p>
+          <b>Needs your attention today:</b> {statValue("jobs")} delayed jobs,{" "}
+          {statValue("machines")} machines down and {statValue("approvals")} approvals waiting.
+        </p>
       </div>
 
-      {/* Hero KPIs */}
+      <WorkflowGuide />
+
       <div className="grid-kpi">
         {heroKpis.map((k) => (
           <KpiCard key={k.id} {...k} />
         ))}
       </div>
 
-      {/* Quick stats */}
-      <div className="grid-stats">
-        {quickStats.map((s) => {
-          const Icon = statIcons[s.icon];
-          return (
-            <div className="stat" key={s.id}>
-              <span className={`stat-icon tone-${s.tone}`}>
-                <Icon size={18} />
-              </span>
-              <div>
-                <strong>{s.value}</strong>
-                <span>{s.label}</span>
-              </div>
-            </div>
-          );
-        })}
+      <div className="stats-grid">
+        {quickStats.map((s) => (
+          <StatCard
+            key={s.id}
+            icon={statIcons[s.icon]}
+            tone={s.tone}
+            value={s.value}
+            label={s.label}
+            help={s.help}
+            to={s.to}
+          />
+        ))}
       </div>
 
-      {/* Charts row 1 */}
       <div className="grid-row">
         <Panel
-          title="Sales vs Production"
-          subtitle="Value in lakhs / output in tonnes, monthly trend"
+          title="Sales and Production"
+          subtitle="Sales in lakhs, production in tonnes, month by month"
+          help={panelHelp.salesProduction}
           className="span-8"
         >
-          <div className="chart-h280">
+          <div className="chart-box">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={salesVsProduction} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <defs>
@@ -178,7 +202,7 @@ export default function Dashboard() {
                 <XAxis dataKey="month" tick={axisTick} axisLine={false} tickLine={false} />
                 <YAxis tick={axisTick} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: "#b4b9d8" }} />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
                 <Area type="monotone" dataKey="sales" name="Sales" stroke="#a855f7" strokeWidth={2.4} fill="url(#gSales)" />
                 <Area type="monotone" dataKey="production" name="Production" stroke="#22d3ee" strokeWidth={2.4} fill="url(#gProd)" />
               </AreaChart>
@@ -186,8 +210,13 @@ export default function Dashboard() {
           </div>
         </Panel>
 
-        <Panel title="Cash Flow" subtitle="Inflow vs outflow in lakhs" className="span-4">
-          <div className="chart-h280">
+        <Panel
+          title="Money In and Money Out"
+          subtitle="Cash flow in lakhs"
+          help={panelHelp.cashFlow}
+          className="span-4"
+        >
+          <div className="chart-box">
             <ResponsiveContainer width="100%" height="100%">
               <AreaChart data={cashFlow} margin={{ top: 8, right: 8, left: -18, bottom: 0 }}>
                 <defs>
@@ -204,30 +233,27 @@ export default function Dashboard() {
                 <XAxis dataKey="month" tick={axisTick} axisLine={false} tickLine={false} />
                 <YAxis tick={axisTick} axisLine={false} tickLine={false} />
                 <Tooltip contentStyle={tooltipStyle} />
-                <Legend iconType="circle" wrapperStyle={{ fontSize: 12, color: "#b4b9d8" }} />
-                <Area type="monotone" dataKey="inflow" name="Inflow" stroke="#34d399" strokeWidth={2.2} fill="url(#gIn)" />
-                <Area type="monotone" dataKey="outflow" name="Outflow" stroke="#e879f9" strokeWidth={2.2} fill="url(#gOut)" />
+                <Legend iconType="circle" wrapperStyle={{ fontSize: 12 }} />
+                <Area type="monotone" dataKey="inflow" name="Money In" stroke="#34d399" strokeWidth={2.2} fill="url(#gIn)" />
+                <Area type="monotone" dataKey="outflow" name="Money Out" stroke="#e879f9" strokeWidth={2.2} fill="url(#gOut)" />
               </AreaChart>
             </ResponsiveContainer>
           </div>
         </Panel>
       </div>
 
-      {/* Charts row 2 */}
       <div className="grid-row">
-        <Panel title="Output by Process" subtitle="Share of today's production" className="span-4">
+        <Panel
+          title="Production by Process"
+          subtitle="Share of today's output"
+          help={panelHelp.processOutput}
+          className="span-4"
+        >
           <div className="donut-wrap">
             <div className="donut">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie
-                    data={processOutput}
-                    dataKey="value"
-                    innerRadius={58}
-                    outerRadius={84}
-                    paddingAngle={3}
-                    stroke="none"
-                  >
+                  <Pie data={processOutput} dataKey="value" innerRadius={58} outerRadius={84} paddingAngle={3} stroke="none">
                     {processOutput.map((p) => (
                       <Cell key={p.name} fill={p.color} />
                     ))}
@@ -236,8 +262,8 @@ export default function Dashboard() {
                 </PieChart>
               </ResponsiveContainer>
               <div className="donut-center">
-                <strong>100</strong>
-                <span>Percent</span>
+                <strong>100%</strong>
+                <span>Today</span>
               </div>
             </div>
             <ul className="legend">
@@ -252,19 +278,17 @@ export default function Dashboard() {
           </div>
         </Panel>
 
-        <Panel title="Expenses & Utilities" subtitle="Current month breakdown" className="span-4">
+        <Panel
+          title="Where the Money Goes"
+          subtitle="This month's expenses"
+          help={panelHelp.expenses}
+          className="span-4"
+        >
           <div className="donut-wrap">
             <div className="donut">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
-                  <Pie
-                    data={expenseBreakdown}
-                    dataKey="value"
-                    innerRadius={58}
-                    outerRadius={84}
-                    paddingAngle={3}
-                    stroke="none"
-                  >
+                  <Pie data={expenseBreakdown} dataKey="value" innerRadius={58} outerRadius={84} paddingAngle={3} stroke="none">
                     {expenseBreakdown.map((e) => (
                       <Cell key={e.name} fill={e.color} />
                     ))}
@@ -289,8 +313,13 @@ export default function Dashboard() {
           </div>
         </Panel>
 
-        <Panel title="Production per Weekday" subtitle="Tonnes produced this week" className="span-4">
-          <div className="chart-h240">
+        <Panel
+          title="Production This Week"
+          subtitle="Tonnes produced each day"
+          help={panelHelp.weekly}
+          className="span-4"
+        >
+          <div className="chart-box short">
             <ResponsiveContainer width="100%" height="100%">
               <BarChart data={weeklyProduction} margin={{ top: 8, right: 8, left: -22, bottom: 0 }}>
                 <defs>
@@ -310,61 +339,40 @@ export default function Dashboard() {
         </Panel>
       </div>
 
-      {/* Tables row */}
       <div className="grid-row">
         <Panel
-          title="Delayed and Held Jobs"
-          subtitle="Jobs that need planner attention"
-          action={<>View all <ChevronRight size={14} /></>}
+          title="Jobs That Need Attention"
+          subtitle="Late or stopped production jobs"
+          help={panelHelp.jobs}
+          action={
+            <Link to="/planning">
+              View all <ChevronRight size={14} />
+            </Link>
+          }
           className="span-8"
         >
-          <div className="table-wrap">
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>Job</th>
-                  <th>Customer</th>
-                  <th>Product</th>
-                  <th>Stage</th>
-                  <th>Due</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {delayedJobs.map((j) => (
-                  <tr key={j.job}>
-                    <td className="mono">{j.job}</td>
-                    <td>{j.customer}</td>
-                    <td className="muted">{j.product}</td>
-                    <td>{j.stage}</td>
-                    <td>{j.due}</td>
-                    <td>
-                      <span className={statusBadge(j.status)}>
-                        {j.status} ({j.delay})
-                      </span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <DataTable columns={jobColumns} rows={delayedJobs} rowKey="job" />
         </Panel>
 
-        <Panel title="Machine Status" subtitle="Live utilization" className="span-4">
+        <Panel
+          title="Machine Status"
+          subtitle="Is each machine working?"
+          help={panelHelp.machines}
+          className="span-4"
+        >
           <ul className="machine-list">
             {machineStatus.map((m) => (
               <li key={m.name}>
                 <div className="machine-row">
                   <span>{m.name}</span>
-                  <span className={machineBadge(m.status)}>{m.status}</span>
+                  <StatusBadge status={m.status} />
                 </div>
                 <div className="bar">
                   <div
                     className="bar-fill"
                     style={{
                       width: `${m.load}%`,
-                      background:
-                        m.status === "Breakdown" ? "var(--red)" : "var(--grad-cyan)",
+                      background: m.status === "Breakdown" ? "var(--red)" : "var(--grad-cyan)",
                     }}
                   />
                 </div>
@@ -374,9 +382,13 @@ export default function Dashboard() {
         </Panel>
       </div>
 
-      {/* Alerts + approvals + budget */}
       <div className="grid-row">
-        <Panel title="Alerts and Reminders" subtitle="Stock, machines, safety and finance" className="span-4">
+        <Panel
+          title="Things To Act On"
+          subtitle="Warnings from stock, machines, safety and finance"
+          help={panelHelp.alerts}
+          className="span-4"
+        >
           <ul className="alert-list">
             {alerts.map((a) => {
               const Icon = alertIcons[a.type] || AlertTriangle;
@@ -396,8 +408,9 @@ export default function Dashboard() {
         </Panel>
 
         <Panel
-          title="Pending Approvals"
-          subtitle={`${approvals.length} items waiting`}
+          title="Waiting for Your Approval"
+          subtitle={`${approvals.length} items shown`}
+          help={panelHelp.approvals}
           className="span-4"
         >
           <ul className="approval-list">
@@ -411,39 +424,43 @@ export default function Dashboard() {
                 </div>
                 <div className="approval-actions">
                   <span className="badge badge-purple">{a.type}</span>
-                  <button className="btn-approve">Review</button>
+                  <Link to="/approvals" className="btn-approve">
+                    Review
+                  </Link>
                 </div>
               </li>
             ))}
           </ul>
         </Panel>
 
-        <Panel title="Budget vs Actual" subtitle="Over-budget items are highlighted" className="span-4">
+        <Panel
+          title="Budget vs Actual Spending"
+          subtitle="Red means we spent more than planned"
+          help={panelHelp.budget}
+          className="span-4"
+        >
           <ul className="budget-list">
             {budgetVsActual.map((b) => {
-              const pct = Math.min((b.actual / b.budget) * 100, 130);
+              const pct = Math.min((b.actual / b.budget) * 100, 100);
               const over = b.actual > b.budget;
               return (
                 <li key={b.category}>
                   <div className="budget-row">
                     <span>{b.category}</span>
                     <span className={over ? "over" : "under"}>
-                      {over ? "+" : "-"}
+                      {over ? "Over by " : "Saved "}
                       {formatCompactINR(Math.abs(b.actual - b.budget))}
                     </span>
                   </div>
                   <div className="bar">
                     <div
                       className="bar-fill"
-                      style={{
-                        width: `${Math.min(pct, 100)}%`,
-                        background: over ? "var(--red)" : "var(--green)",
-                      }}
+                      style={{ width: `${pct}%`, background: over ? "var(--red)" : "var(--green)" }}
                     />
                   </div>
                   <div className="budget-foot">
-                    <span>Budget {formatCompactINR(b.budget)}</span>
-                    <span>Actual {formatCompactINR(b.actual)}</span>
+                    <span>Planned {formatCompactINR(b.budget)}</span>
+                    <span>Spent {formatCompactINR(b.actual)}</span>
                   </div>
                 </li>
               );
@@ -453,9 +470,4 @@ export default function Dashboard() {
       </div>
     </div>
   );
-}
-
-/* Small local icon wrapper so the import list stays tidy */
-function Factory15() {
-  return <Cog size={15} />;
 }

@@ -1,0 +1,81 @@
+.dt-wrap {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dt {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.dt th {
+  text-align: left;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+  font-weight: 600;
+  padding: 0 12px 10px;
+  white-space: nowrap;
+}
+
+.dt td {
+  padding: 12px;
+  border-top: 1px solid var(--border);
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.dt tbody tr:hover {
+  background: var(--surface-2);
+}
+
+.dt-empty td {
+  text-align: center;
+  color: var(--muted);
+  padding: 28px;
+}
+
+/* Phones: every row becomes a small card */
+@media (max-width: 760px) {
+  .dt thead {
+    display: none;
+  }
+  .dt,
+  .dt tbody,
+  .dt tr,
+  .dt td {
+    display: block;
+    width: 100%;
+  }
+  .dt tr {
+    background: var(--surface-2);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 6px 14px;
+    margin-bottom: 10px;
+  }
+  .dt td {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 8px 0;
+    border-top: 0;
+    text-align: right;
+    white-space: normal;
+  }
+  .dt td::before {
+    content: attr(data-label);
+    flex-shrink: 0;
+    text-align: left;
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
+  .dt-empty td::before {
+    content: none;
+  }
+}

@@ -132,3 +132,18 @@
     display: none;
   }
 }
+.topbar-search {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  .topbar-actions {
+    gap: 8px;
+  }
+  .user-chip {
+    padding: 4px;
+  }
+  .user-chip > svg {
+    display: none;
+  }
+}

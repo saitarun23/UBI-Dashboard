@@ -6,6 +6,7 @@ import {
   TrendingUp,
   TrendingDown,
 } from "lucide-react";
+import InfoTip from "./InfoTip";
 import "./KpiCard.css";
 
 const icons = {
@@ -15,14 +16,18 @@ const icons = {
   payables: ArrowUpFromLine,
 };
 
-export default function KpiCard({ title, value, sub, trend, trendUp, icon, variant }) {
+export default function KpiCard({ title, value, sub, trend, trendUp, icon, variant, help }) {
   const Icon = icons[icon] || IndianRupee;
   const TrendIcon = trendUp ? TrendingUp : TrendingDown;
 
   return (
     <div className={`kpi kpi-${variant}`}>
+      <span className="kpi-deco" />
       <div className="kpi-top">
-        <span className="kpi-title">{title}</span>
+        <span className="kpi-title">
+          {title}
+          {help && <InfoTip text={help} title={title} />}
+        </span>
         <span className="kpi-icon">
           <Icon size={18} />
         </span>

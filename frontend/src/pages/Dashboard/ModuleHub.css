@@ -1,0 +1,155 @@
+.hub {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.hub-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.hub-head h2 {
+  font-size: 18px;
+  font-weight: 800;
+}
+
+.hub-head p {
+  margin-top: 2px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.hub-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 38px;
+  width: 260px;
+  max-width: 100%;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.hub-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 13px;
+}
+
+.hub-group h3 {
+  margin-bottom: 10px;
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.hub-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.tile {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-height: 150px;
+  padding: 16px;
+  overflow: hidden;
+  border-radius: var(--radius);
+  color: #fff;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+  transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  right: -26px;
+  top: -26px;
+  width: 110px;
+  height: 110px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.tile:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.38);
+}
+
+.tile > * {
+  position: relative;
+  z-index: 1;
+}
+
+.tile-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tile-name {
+  margin-top: 6px;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.tile-desc {
+  font-size: 12px;
+  line-height: 1.45;
+  opacity: 0.9;
+}
+
+.tile-foot {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.tile-live {
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.24);
+  font-size: 11.5px;
+  font-weight: 700;
+}
+
+.hub-empty {
+  color: var(--muted);
+}
+
+@media (max-width: 560px) {
+  .hub-search {
+    width: 100%;
+  }
+  .hub-grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 10px;
+  }
+  .tile {
+    min-height: 130px;
+    padding: 12px;
+  }
+  .tile-desc {
+    display: none;
+  }
+}
