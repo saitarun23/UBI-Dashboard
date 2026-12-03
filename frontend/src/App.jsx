@@ -6,6 +6,7 @@ import Estimation from "./pages/Estimation/Estimation";
 import Products from "./pages/Products/Products";
 import Planning from "./pages/Planning/Planning";
 import ShopFloor from "./pages/ShopFloor/ShopFloor";
+import Tooling from "./pages/Tooling/Tooling";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -16,6 +17,7 @@ const pages = {
   "/products": <Products />,
   "/planning": <Planning />,
   "/manufacturing": <ShopFloor />,
+  "/tooling": <Tooling />,
 };
 
 export default function App() {
