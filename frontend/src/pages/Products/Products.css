@@ -1,0 +1,97 @@
+.prd-side {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.prd-search {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 40px;
+  padding: 0 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--muted);
+}
+
+.prd-search input {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: 0;
+  outline: 0;
+  font-size: 13px;
+}
+
+.prd-none {
+  padding: 16px;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+/* Release checklist */
+.check-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.check {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.check-ico {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: #fff;
+}
+
+.check-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.check-text strong {
+  display: block;
+  font-size: 13.5px;
+}
+
+.check-text small {
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.check.ok .check-text small {
+  color: var(--green);
+}
+
+.check.todo .check-text small {
+  color: var(--amber);
+}
+
+@media (max-width: 560px) {
+  .check {
+    flex-wrap: wrap;
+  }
+  .check .btn {
+    width: 100%;
+  }
+}

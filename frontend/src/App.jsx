@@ -3,6 +3,7 @@ import AppLayout from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import Sales from "./pages/Sales/Sales";
 import Estimation from "./pages/Estimation/Estimation";
+import Products from "./pages/Products/Products";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -10,6 +11,7 @@ import { allModules } from "./data/navigation";
 const pages = {
   "/sales": <Sales />,
   "/estimation": <Estimation />,
+  "/products": <Products />,
 };
 
 export default function App() {
