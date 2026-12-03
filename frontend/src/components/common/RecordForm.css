@@ -69,3 +69,6 @@
     grid-template-columns: 1fr;
   }
 }
+.rf-field input[type="date"] {
+  color-scheme: dark;
+}

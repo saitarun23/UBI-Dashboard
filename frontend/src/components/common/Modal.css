@@ -135,3 +135,6 @@
     bottom: 16px;
   }
 }
+.toast-warn {
+  background: var(--c-orange);
+}

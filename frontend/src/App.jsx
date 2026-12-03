@@ -4,6 +4,7 @@ import Dashboard from "./pages/Dashboard/Dashboard";
 import Sales from "./pages/Sales/Sales";
 import Estimation from "./pages/Estimation/Estimation";
 import Products from "./pages/Products/Products";
+import Planning from "./pages/Planning/Planning";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -12,6 +13,7 @@ const pages = {
   "/sales": <Sales />,
   "/estimation": <Estimation />,
   "/products": <Products />,
+  "/planning": <Planning />,
 };
 
 export default function App() {

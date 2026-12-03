@@ -1,17 +1,19 @@
 import { useEffect } from "react";
 import { createPortal } from "react-dom";
-import { CheckCircle2, Trash2 } from "lucide-react";
+import { AlertTriangle, CheckCircle2, Trash2 } from "lucide-react";
 import "./Modal.css";
+
+const icons = { ok: CheckCircle2, delete: Trash2, warn: AlertTriangle };
 
 export default function Toast({ toast, onDone }) {
   useEffect(() => {
     if (!toast) return;
-    const timer = setTimeout(onDone, 2600);
+    const timer = setTimeout(onDone, toast.kind === "warn" ? 5000 : 2600);
     return () => clearTimeout(timer);
   }, [toast, onDone]);
 
   if (!toast) return null;
-  const Icon = toast.kind === "delete" ? Trash2 : CheckCircle2;
+  const Icon = icons[toast.kind] || CheckCircle2;
 
   return createPortal(
     <div className={`toast toast-${toast.kind || "ok"}`} role="status">
