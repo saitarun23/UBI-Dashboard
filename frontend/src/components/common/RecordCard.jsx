@@ -1,6 +1,17 @@
+import { Pencil, Trash2 } from "lucide-react";
 import "./RecordCard.css";
 
-export default function RecordCard({ color = "violet", icon: Icon, title, subtitle, pill, fields = [], progress }) {
+export default function RecordCard({
+  color = "violet",
+  icon: Icon,
+  title,
+  subtitle,
+  pill,
+  fields = [],
+  progress,
+  onEdit,
+  onDelete,
+}) {
   return (
     <article className="rc">
       <header className={`rc-head grad-${color}`}>
@@ -45,6 +56,23 @@ export default function RecordCard({ color = "violet", icon: Icon, title, subtit
           </div>
         )}
       </div>
+
+      {(onEdit || onDelete) && (
+        <footer className="rc-foot">
+          {onEdit && (
+            <button type="button" className="rc-btn" onClick={onEdit}>
+              <Pencil size={14} />
+              Edit
+            </button>
+          )}
+          {onDelete && (
+            <button type="button" className="rc-btn danger" onClick={onDelete}>
+              <Trash2 size={14} />
+              Delete
+            </button>
+          )}
+        </footer>
+      )}
     </article>
   );
 }

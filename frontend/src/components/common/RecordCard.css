@@ -123,3 +123,34 @@
   height: 100%;
   border-radius: 7px;
 }
+.rc-foot {
+  display: flex;
+  gap: 8px;
+  margin-top: auto;
+  padding: 0 16px 16px;
+}
+
+.rc-btn {
+  flex: 1;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  color: var(--text-soft);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+
+.rc-btn:hover {
+  border-color: var(--primary);
+  color: #fff;
+}
+
+.rc-btn.danger:hover {
+  border-color: var(--red);
+  color: var(--red);
+}

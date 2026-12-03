@@ -2,12 +2,14 @@ import { Routes, Route } from "react-router-dom";
 import AppLayout from "./components/layout/AppLayout";
 import Dashboard from "./pages/Dashboard/Dashboard";
 import Sales from "./pages/Sales/Sales";
+import Estimation from "./pages/Estimation/Estimation";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
 // Add each new module page here as we build it
 const pages = {
   "/sales": <Sales />,
+  "/estimation": <Estimation />,
 };
 
 export default function App() {

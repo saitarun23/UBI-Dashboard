@@ -168,3 +168,39 @@ p {
 .grad-pink   { background: var(--c-pink); }
 .grad-rose   { background: var(--c-rose); }
 .grad-indigo { background: var(--c-indigo); }
+
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 38px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition: transform 0.15s, opacity 0.15s;
+}
+
+.btn:hover {
+  transform: translateY(-1px);
+}
+
+.btn-primary {
+  background: var(--grad-purple);
+  color: #fff;
+}
+
+.btn-ghost {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  color: var(--text-soft);
+}
+
+.btn-danger {
+  background: var(--c-rose);
+  color: #fff;
+}

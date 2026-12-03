@@ -1,8 +1,8 @@
 import "./StepFlow.css";
 
-export default function StepFlow({ steps, activeId, onSelect }) {
+export default function StepFlow({ steps, activeId, onSelect, compact = false }) {
   return (
-    <ol className="stepflow">
+    <ol className={`stepflow ${compact ? "compact" : ""}`}>
       {steps.map((s, i) => {
         const Icon = s.icon;
         const active = s.id === activeId;
