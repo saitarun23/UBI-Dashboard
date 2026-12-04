@@ -8,6 +8,7 @@ import Planning from "./pages/Planning/Planning";
 import ShopFloor from "./pages/ShopFloor/ShopFloor";
 import Tooling from "./pages/Tooling/Tooling";
 import Inventory from "./pages/Inventory/Inventory";
+import Purchase from "./pages/Purchase/Purchase";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -20,6 +21,8 @@ const pages = {
   "/manufacturing": <ShopFloor />,
   "/tooling": <Tooling />,
   "/inventory": <Inventory />,
+  "/purchase": <Purchase />,
+
 
 };
 

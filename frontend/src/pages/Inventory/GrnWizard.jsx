@@ -39,15 +39,15 @@ function Field({ label, required, hint, error, wide, children }) {
   );
 }
 
-function Body({ items, usage, presetBin, presetItem, onSubmit, onClose }) {
+function Body({ items, usage, presetBin, presetItem, presetSupplier, presetPo, presetQty, onSubmit, onClose }) {
   const [step, setStep] = useState(1);
   const [v, setV] = useState({
-    supplier: "",
-    po: "",
+    supplier: presetSupplier || "",
+    po: presetPo || "",
     invoice: "",
     itemId: presetItem || "",
     supplierBatch: "",
-    received: "",
+    received: presetQty ? String(presetQty) : "",
     rejected: "0",
     qc: "Accepted",
     binId: "",
@@ -139,7 +139,7 @@ function Body({ items, usage, presetBin, presetItem, onSubmit, onClose }) {
           <Field label="Supplier" required error={errors.supplier} wide>
             <select value={v.supplier} onChange={(e) => set("supplier", e.target.value)}>
               <option value="">Choose...</option>
-              {suppliers.map((s) => (
+                {Array.from(new Set([...suppliers, v.supplier].filter(Boolean))).map((s) => (
                 <option key={s} value={s}>
                   {s}
                 </option>
@@ -274,7 +274,18 @@ function Body({ items, usage, presetBin, presetItem, onSubmit, onClose }) {
   );
 }
 
-export default function GrnWizard({ open, items, usage, presetBin, presetItem, onSubmit, onClose }) {
+export default function GrnWizard({
+  open,
+  items,
+  usage,
+  presetBin,
+  presetItem,
+  presetSupplier,
+  presetPo,
+  presetQty,
+  onSubmit,
+  onClose,
+}) {
   if (!open) return null;
   return (
     <Body
@@ -282,6 +293,9 @@ export default function GrnWizard({ open, items, usage, presetBin, presetItem, o
       usage={usage}
       presetBin={presetBin}
       presetItem={presetItem}
+      presetSupplier={presetSupplier}
+      presetPo={presetPo}
+      presetQty={presetQty}
       onSubmit={onSubmit}
       onClose={onClose}
     />
