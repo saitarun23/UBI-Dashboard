@@ -9,6 +9,7 @@ import ShopFloor from "./pages/ShopFloor/ShopFloor";
 import Tooling from "./pages/Tooling/Tooling";
 import Inventory from "./pages/Inventory/Inventory";
 import Purchase from "./pages/Purchase/Purchase";
+import Quality from "./pages/Quality/Quality";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -22,7 +23,7 @@ const pages = {
   "/tooling": <Tooling />,
   "/inventory": <Inventory />,
   "/purchase": <Purchase />,
-
+  "/quality": <Quality />,
 
 };
 
