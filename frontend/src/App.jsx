@@ -11,6 +11,7 @@ import Inventory from "./pages/Inventory/Inventory";
 import Purchase from "./pages/Purchase/Purchase";
 import Quality from "./pages/Quality/Quality";
 import Maintenance from "./pages/Maintenance/Maintenance";
+import Waste from "./pages/Waste/Waste";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -26,7 +27,7 @@ const pages = {
   "/purchase": <Purchase />,
   "/quality": <Quality />,
   "/maintenance": <Maintenance />,
-
+    "/waste": <Waste />,
 
 };
 
