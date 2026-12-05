@@ -13,6 +13,7 @@ import Quality from "./pages/Quality/Quality";
 import Maintenance from "./pages/Maintenance/Maintenance";
 import Waste from "./pages/Waste/Waste";
 import Safety from "./pages/Safety/Safety";
+import Dispatch from "./pages/Dispatch/Dispatch";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -29,7 +30,8 @@ const pages = {
   "/quality": <Quality />,
   "/maintenance": <Maintenance />,
   "/waste": <Waste />,
-   "/safety": <Safety />,
+  "/safety": <Safety />,
+  "/dispatch": <Dispatch />,
 };
 
 export default function App() {
