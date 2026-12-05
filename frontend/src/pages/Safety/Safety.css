@@ -1,0 +1,81 @@
+.sf { display: flex; flex-direction: column; gap: 18px; }
+.sf .btn-sm { height: 32px; padding: 0 12px; font-size: 12.5px; }
+.sf .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.sf-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.sf-note { font-size: 13px; line-height: 1.55; color: var(--text-soft); }
+.sf-empty { display: flex; justify-content: center; padding: 36px 16px; color: var(--muted); }
+
+/* Tabs and hints */
+.sf-views { display: flex; gap: 6px; overflow-x: auto; padding: 5px; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; }
+.sf-view { flex: 1; min-width: max-content; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 10px 16px; background: transparent; border: 0; border-radius: 10px; color: var(--muted); font-size: 13.5px; font-weight: 700; }
+.sf-view:hover { color: var(--text); }
+.sf-view.on { background: var(--grad-purple); color: #fff; }
+.sf-hint { display: flex; align-items: flex-start; gap: 10px; padding: 12px 14px; background: rgba(34, 211, 238, 0.07); border: 1px solid rgba(34, 211, 238, 0.22); border-radius: 12px; color: var(--text-soft); }
+.sf-hint svg { flex: none; margin-top: 2px; color: var(--cyan); }
+.sf-hint p { font-size: 13px; line-height: 1.5; }
+.sf-confirm { padding: 12px 16px; background: rgba(251, 191, 36, 0.08); border: 1px solid rgba(251, 191, 36, 0.3); border-radius: 12px; font-size: 13px; line-height: 1.55; color: var(--text-soft); }
+.sf-confirm b { color: var(--amber); }
+
+/* Needs attention list */
+.sf-att { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sf-att li { display: grid; grid-template-columns: 130px minmax(0, 1fr) auto; align-items: center; gap: 12px; padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; font-size: 13.5px; }
+.sf-att .badge { justify-content: center; }
+
+/* Search, chips, tables */
+.sf-toolbar { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; }
+.sf-search { flex: 1; min-width: 220px; max-width: 380px; display: flex; align-items: center; gap: 8px; height: 40px; padding: 0 12px; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; color: var(--muted); }
+.sf-search input { flex: 1; min-width: 0; height: 100%; background: transparent; border: 0; outline: 0; color: var(--text); }
+.sf-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.sf-fchip { padding: 7px 13px; background: var(--surface); border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: 12.5px; font-weight: 700; }
+.sf-fchip:hover { color: var(--text); }
+.sf-fchip.on { background: var(--primary-soft); border-color: var(--primary); color: var(--pink); }
+.sf-two { display: flex; flex-direction: column; gap: 1px; }
+.sf-two small { font-size: 12px; color: var(--muted); }
+.sf-acts { display: flex; align-items: center; gap: 8px; }
+
+/* Case rows */
+.sf-list { display: flex; flex-direction: column; gap: 10px; }
+.sf-row { position: relative; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(0, 1.2fr) auto; align-items: center; gap: 18px; padding: 14px 18px 14px 22px; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; transition: border-color 0.15s, transform 0.15s; }
+.sf-row:hover { border-color: var(--primary); transform: translateY(-1px); }
+.sf-rbar { position: absolute; inset: 0 auto 0 0; width: 5px; }
+.sf-main { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.sf-main strong { font-size: 14.5px; }
+.sf-main em { font-style: normal; font-size: 12.5px; color: var(--muted); }
+.sf-dots { display: flex; align-items: center; gap: 6px; }
+.sf-dots i { width: 20px; height: 7px; border-radius: 6px; background: rgba(255, 255, 255, 0.09); }
+.sf-dots b { margin-left: 6px; font-size: 12.5px; color: var(--text-soft); white-space: nowrap; }
+.sf-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.sf-side .late { font-size: 12px; font-weight: 800; color: var(--red); }
+
+/* Drawer */
+.sf-foot { display: flex; gap: 10px; }
+.sf-danger { color: var(--red); }
+.sf-stepper { display: flex; gap: 6px; margin: 0 0 16px; padding: 0; list-style: none; }
+.sf-stepper li { flex: 1; display: flex; flex-direction: column; gap: 6px; font-size: 10.5px; font-weight: 700; color: var(--muted); text-align: center; }
+.sf-stepper li.now { color: var(--text); }
+.sf-stepper i { display: block; height: 6px; border-radius: 6px; background: rgba(255, 255, 255, 0.09); }
+.sf-guide { display: flex; flex-direction: column; gap: 12px; padding: 14px; margin-bottom: 14px; background: var(--primary-soft); border: 1px solid rgba(168, 85, 247, 0.35); border-radius: 14px; }
+.sf-guide p { font-size: 13px; line-height: 1.55; color: var(--text-soft); }
+.sf-guide-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.sf-info { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0 0; }
+.sf-info div { padding: 10px 12px; background: var(--surface-2); border: 1px solid var(--border); border-radius: 12px; }
+.sf-info dt { font-size: 11px; font-weight: 700; color: var(--muted); }
+.sf-info dd { margin: 2px 0 0; font-size: 13.5px; font-weight: 700; word-break: break-word; }
+.sf-sec { margin-top: 18px; }
+.sf-sec h4 { margin: 0 0 8px; font-size: 14px; font-weight: 800; }
+.sf-hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.sf-hist li { display: flex; flex-direction: column; gap: 1px; padding-left: 12px; border-left: 2px solid var(--border); font-size: 13px; }
+.sf-hist small { font-size: 11.5px; color: var(--muted); }
+
+@media (max-width: 1000px) {
+  .sf-row { grid-template-columns: 1fr auto; }
+  .sf-dots { grid-column: 1 / -1; order: 3; }
+}
+@media (max-width: 640px) {
+  .sf-row { grid-template-columns: 1fr; gap: 10px; }
+  .sf-side { align-items: flex-start; }
+  .sf-att li { grid-template-columns: 1fr; }
+  .sf-search { max-width: none; }
+  .sf-actions, .sf-actions .btn { width: 100%; }
+}
+@media (max-width: 460px) { .sf-info { grid-template-columns: 1fr; } }

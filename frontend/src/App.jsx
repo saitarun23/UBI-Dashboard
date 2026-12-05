@@ -12,6 +12,7 @@ import Purchase from "./pages/Purchase/Purchase";
 import Quality from "./pages/Quality/Quality";
 import Maintenance from "./pages/Maintenance/Maintenance";
 import Waste from "./pages/Waste/Waste";
+import Safety from "./pages/Safety/Safety";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -27,8 +28,8 @@ const pages = {
   "/purchase": <Purchase />,
   "/quality": <Quality />,
   "/maintenance": <Maintenance />,
-    "/waste": <Waste />,
-
+  "/waste": <Waste />,
+   "/safety": <Safety />,
 };
 
 export default function App() {
