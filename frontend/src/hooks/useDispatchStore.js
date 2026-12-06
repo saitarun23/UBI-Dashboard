@@ -5,12 +5,14 @@ const KEY = "erp.dispatch.v1";
 
 const isValid = (s) =>
   s &&
-  Array.isArray(s.orders) &&
+  s.ready &&
+  typeof s.ready === "object" &&
   Array.isArray(s.shipments) &&
-  s.shipments.every((x) => x && Array.isArray(x.timeline));
+  Array.isArray(s.releases) &&
+  s.shipments.every((x) => x && Array.isArray(x.history));
 
 // Returns [state, setState, reset]. The data is saved in the browser.
-export default function useDispatch() {
+export default function useDispatchStore() {
   const [state, setState] = useState(() => {
     try {
       const saved = localStorage.getItem(KEY);

@@ -1,96 +1,101 @@
 import { addDays, todayISO } from "../utils/dates";
 
-/* ---------- Lists (blueprint Module 18) ---------- */
-// Step 2 to 6 of the blueprint: plan, pick, pack, dispatch, deliver
-export const stages = ["Planned", "Picking", "Packing", "In transit", "Delivered"];
-export const stageTone = { Planned: "blue", Picking: "violet", Packing: "orange", "In transit": "teal", Delivered: "green" };
-export const stageColor = { Planned: "#4d8dff", Picking: "#818cf8", Packing: "#fb923c", "In transit": "#2dd4bf", Delivered: "#4ade80" };
+export const transporters = ["VRL Logistics", "Sri Balaji Transport", "Gati Express", "Own vehicle"];
+export const bays = ["Bay 1", "Bay 2", "Bay 3", "Bay 4"];
+export const fgLocations = ["FG-A1-01", "FG-A1-02", "FG-B1-01", "FG-B1-02"];
+export const releasers = ["QC Manager", "Production Manager", "Plant Head"];
+export const priorities = ["Urgent", "High", "Normal"];
+export const prioBadge = { Urgent: "red", High: "amber", Normal: "blue" };
+export const shipStages = ["Planned", "Picked", "Packed", "Dispatched", "Delivered"];
+export const stageTone = { Planned: "blue", Picked: "violet", Packed: "yellow", Dispatched: "orange", Delivered: "green" };
+export const DEFAULT_PER_CARTON = 1000;
 
-export const transporters = ["VRL Logistics", "Gati", "Local tempo", "Customer pickup"];
-export const pickers = ["Storekeeper 1", "Storekeeper 2", "Dispatch Manager"];
-
-// The label of the button that moves a shipment to the next stage
-export const nextLabel = { Planned: "Start picking", Picking: "Picking done", Packing: "Dispatch now", "In transit": "Confirm delivery" };
-
-/* ---------- Numbers for one sales order ---------- */
-const sumQty = (list, test) => list.filter(test).reduce((s, x) => s + Number(x.qty), 0);
-
-// ready  = good quantity released by QC so far (it includes what already left)
-// sent   = on a truck or delivered
-// moving = planned, being picked or being packed
-export function orderFigures(order, shipments) {
-  const mine = shipments.filter((x) => x.orderId === order.id);
-  const sent = sumQty(mine, (x) => x.stage === "In transit" || x.stage === "Delivered");
-  const moving = sumQty(mine, (x) => x.stage === "Planned" || x.stage === "Picking" || x.stage === "Packing");
-  const plannable = Math.max(0, order.ready - sent - moving);
-  const notReady = Math.max(0, order.ordered - order.ready);
-  return { sent, moving, plannable, notReady, pending: Math.max(0, order.ordered - sent - moving) };
-}
-
-export const fmtQty = (n, unit) => `${Number(n || 0).toLocaleString("en-IN")} ${unit}`;
-
-// Of the shipments that arrived, how many arrived by the order's due date
-export function onTimeRate(shipments, orders) {
-  const done = shipments.filter((x) => x.stage === "Delivered");
-  if (done.length === 0) return null;
-  const ok = done.filter((x) => {
-    const o = orders.find((q) => q.id === x.orderId);
-    return o && x.deliveredOn <= o.due;
-  }).length;
-  return Math.round((ok / done.length) * 100);
-}
-
-const nextNo = (list, prefix) => {
-  const max = list.reduce((hi, x) => {
-    const n = parseInt(String(x.id).split("-").pop(), 10);
+const sum = (list, fn) => list.reduce((s, x) => s + Number(fn(x) || 0), 0);
+const pad4 = (n) => String(n).padStart(4, "0");
+const maxOf = (values) =>
+  values.reduce((hi, v) => {
+    const n = parseInt(String(v).split("-").pop(), 10);
     return Number.isNaN(n) ? hi : Math.max(hi, n);
   }, 0);
-  return `${prefix}-2026-${String(max + 1).padStart(4, "0")}`;
-};
-export const nextShipmentId = (list) => nextNo(list, "DSP");
-export const nextChallanNo = (list) => nextNo(list.filter((x) => x.challanNo).map((x) => ({ id: x.challanNo })), "DC");
 
-/* ---------- Starting data ---------- */
+export const cartonsFor = (qty, perCarton) =>
+  Math.max(1, Math.ceil(Number(qty) / Math.max(1, Number(perCarton) || DEFAULT_PER_CARTON)));
+
+export const nextDspId = (list) => `DSP-2026-${pad4(maxOf(list.map((s) => s.id)) + 1)}`;
+export const nextChallanNo = (list) =>
+  `DC-2026-${pad4(maxOf(list.map((s) => s.challanNo).filter(Boolean)) + 1)}`;
+
+// How much of one sales order is where
+export function orderSummary(order, ready, shipments) {
+  const mine = shipments.filter((s) => s.soId === order.id);
+  const ordered = Number(order.qty);
+  const released = Math.min(ordered, Number(ready[order.id] || 0));
+  const dispatched = sum(mine.filter((s) => s.stage === "Dispatched" || s.stage === "Delivered"), (s) => s.qty);
+  const planned = sum(mine.filter((s) => ["Planned", "Picked", "Packed"].includes(s.stage)), (s) => s.qty);
+  const available = Math.max(0, released - dispatched - planned);
+  const pending = Math.max(0, ordered - released);
+  return { ordered, released, dispatched, planned, available, pending };
+}
+
+// How far along the road a shipment is, by time
+export function routeProgress(s, now) {
+  const start = s.dispatchedAt;
+  const end = new Date(`${s.expectedDate}T18:00:00`).getTime();
+  if (!start || !end || Number.isNaN(end) || end <= start) return { pct: 50, late: false };
+  const pct = Math.min(100, Math.max(0, Math.round(((now - start) / (end - start)) * 100)));
+  return { pct, late: now > end };
+}
+
+export const blankShipment = () => ({
+  id: "", soId: "", customer: "", product: "", qty: 0, perCarton: DEFAULT_PER_CARTON, cartons: 0, weightKg: 0,
+  destination: "", transporter: "", priority: "Normal", expectedDate: "", freight: 0, stage: "Planned", createdAt: 0,
+  bay: "", batch: "", location: "", packingList: "", packedBy: "",
+  challanNo: "", invoiceNo: "", driver: "", vehicle: "", dispatchedAt: 0,
+  deliveredAt: 0, receivedBy: "", deliveredQty: 0, discrepancy: 0, podRef: "", remarks: "", history: [],
+});
+
+/* ---------- Starting data (dates are relative to today) ---------- */
 export function seedDispatch() {
-  const t = todayISO();
-  const r = (n) => addDays(t, n);
-  const at = (d, h = 0) => Date.now() - d * 86400000 - h * 3600000;
-
-  const orders = [
-    { id: "SO-2026-0102", customer: "ABC Foods", product: "Snack pouch, 8 colour (PRD-000125)", unit: "pcs", ordered: 100000, ready: 60000, due: r(9), city: "Hyderabad", address: "Plot 14, Industrial Area, Hyderabad 500032", priority: "High" },
-    { id: "SO-2026-0098", customer: "XYZ Snacks", product: "Namkeen pouch 200 g", unit: "pcs", ordered: 50000, ready: 50000, due: r(2), city: "Bengaluru", address: "14 Peenya 2nd Stage, Bengaluru 560058", priority: "Urgent" },
-    { id: "SO-2026-0091", customer: "Sri Foods", product: "Laminated roll, PET + PE", unit: "kg", ordered: 4000, ready: 4000, due: r(5), city: "Chennai", address: "Survey 77, Ambattur Estate, Chennai 600058", priority: "Normal" },
-    { id: "SO-2026-0087", customer: "Green Valley Retail", product: "Pulses pouch 1 kg", unit: "pcs", ordered: 30000, ready: 12000, due: r(14), city: "Vijayawada", address: "D-21 Autonagar, Vijayawada 520007", priority: "Normal" },
-  ];
-
-  const tl = (...rows) => rows.map(([stage, d, h, note], i) => ({ id: `t${i}${d}${h}`, stage, at: at(d, h), note: note || "" }));
+  const now = Date.now();
+  const H = 3600000;
+  const rel = (n) => addDays(todayISO(), n);
+  const hist = (list) => list.map(([h, text], i) => ({ id: `h${i}-${h}`, at: now - h * H, text }));
+  const sh = (o) => ({ ...blankShipment(), ...o });
 
   const shipments = [
-    {
-      id: "DSP-2026-0004", orderId: "SO-2026-0098", qty: 20000, stage: "Planned", transporter: "Gati", plannedFor: r(1),
-      pickedBy: "", batch: "", cartons: 0, weightKg: 0, vehicle: "", driver: "", freight: 0, invoiceNo: "", challanNo: "",
-      etaDate: "", receivedBy: "", shortQty: 0, deliveredOn: "",
-      timeline: tl(["Planned", 0, 2, "Planned for Gati"]),
-    },
-    {
-      id: "DSP-2026-0003", orderId: "SO-2026-0091", qty: 2000, stage: "Packing", transporter: "VRL Logistics", plannedFor: r(1),
-      pickedBy: "Storekeeper 1", batch: "FG-00488", cartons: 0, weightKg: 0, vehicle: "", driver: "", freight: 0, invoiceNo: "", challanNo: "",
-      etaDate: "", receivedBy: "", shortQty: 0, deliveredOn: "",
-      timeline: tl(["Planned", 1, 6, "Planned for VRL Logistics"], ["Picking", 1, 2, "Picked by Storekeeper 1"], ["Packing", 0, 3, "Batch FG-00488"]),
-    },
-    {
-      id: "DSP-2026-0002", orderId: "SO-2026-0102", qty: 20000, stage: "In transit", transporter: "VRL Logistics", plannedFor: r(-2),
-      pickedBy: "Storekeeper 2", batch: "FG-00471", cartons: 40, weightKg: 610, vehicle: "TS 09 UB 4417", driver: "Ramesh", freight: 18500, invoiceNo: "INV-2026-0233", challanNo: "DC-2026-0002",
-      etaDate: r(1), receivedBy: "", shortQty: 0, deliveredOn: "",
-      timeline: tl(["Planned", 3, 4, "Planned for VRL Logistics"], ["Picking", 2, 8, "Picked by Storekeeper 2"], ["Packing", 2, 3, "Batch FG-00471, 40 cartons"], ["In transit", 1, 4, "Challan DC-2026-0002, vehicle TS 09 UB 4417"]),
-    },
-    {
-      id: "DSP-2026-0001", orderId: "SO-2026-0087", qty: 8000, stage: "Delivered", transporter: "Local tempo", plannedFor: r(-8),
-      pickedBy: "Storekeeper 1", batch: "FG-00452", cartons: 16, weightKg: 260, vehicle: "AP 39 TX 2208", driver: "Suresh", freight: 4200, invoiceNo: "INV-2026-0221", challanNo: "DC-2026-0001",
-      etaDate: r(-5), receivedBy: "Store in-charge, Green Valley", shortQty: 120, deliveredOn: r(-5),
-      timeline: tl(["Planned", 9, 3, "Planned for Local tempo"], ["Picking", 8, 8, "Picked by Storekeeper 1"], ["Packing", 8, 3, "Batch FG-00452, 16 cartons"], ["In transit", 7, 6, "Challan DC-2026-0001, vehicle AP 39 TX 2208"], ["Delivered", 5, 2, "Received by Store in-charge. 120 pcs short"]),
-    },
+    sh({
+      id: "DSP-2026-0003", soId: "SO-2026-0104", customer: "Green Valley Pickles", product: "Pickle Pouch 200g",
+      qty: 50000, perCarton: 500, cartons: 100, destination: "Guntur", transporter: "Sri Balaji Transport",
+      priority: "High", expectedDate: rel(2), freight: 6500, stage: "Packed", createdAt: now - 30 * H,
+      bay: "Bay 2", batch: "FG-00502", location: "FG-A1-02", weightKg: 420, packingList: "PL-2026-0003", packedBy: "Sunitha",
+      history: hist([[1, "Packed. Packing list PL-2026-0003"], [5, "Picked from FG-A1-02 into Bay 2"], [30, "Shipment planned: 50,000 units to Guntur"]]),
+    }),
+    sh({
+      id: "DSP-2026-0002", soId: "SO-2026-0094", customer: "ABC Foods", product: "Snack Pouch 100x180",
+      qty: 30000, perCarton: 1000, cartons: 30, destination: "Hyderabad", transporter: "VRL Logistics",
+      priority: "Normal", expectedDate: rel(1), freight: 4200, stage: "Dispatched", createdAt: now - 60 * H,
+      batch: "FG-00488", location: "FG-A1-01", weightKg: 260, packingList: "PL-2026-0002", packedBy: "Sunitha",
+      challanNo: "DC-2026-0002", invoiceNo: "INV-103", driver: "Ramu", vehicle: "AP 39 TX 4821", dispatchedAt: now - 26 * H,
+      history: hist([[26, "Dispatched. Delivery challan DC-2026-0002"], [30, "Packed. Packing list PL-2026-0002"], [40, "Picked from FG-A1-01"], [60, "Shipment planned: 30,000 units to Hyderabad"]]),
+    }),
+    sh({
+      id: "DSP-2026-0001", soId: "SO-2026-0094", customer: "ABC Foods", product: "Snack Pouch 100x180",
+      qty: 50000, perCarton: 1000, cartons: 50, destination: "Hyderabad", transporter: "VRL Logistics",
+      priority: "Normal", expectedDate: rel(-6), freight: 5800, stage: "Delivered", createdAt: now - 12 * 24 * H,
+      batch: "FG-00480", location: "FG-A1-01", weightKg: 430, packingList: "PL-2026-0001", packedBy: "Sunitha",
+      challanNo: "DC-2026-0001", invoiceNo: "INV-101", driver: "Suresh", vehicle: "AP 28 TZ 1190", dispatchedAt: now - 8 * 24 * H,
+      deliveredAt: now - 6 * 24 * H, receivedBy: "Ramesh Kumar", deliveredQty: 50000, discrepancy: 0, podRef: "Signed challan",
+      history: hist([[6 * 24, "Delivered. 50,000 units received by Ramesh Kumar"], [8 * 24, "Dispatched. Delivery challan DC-2026-0001"], [9 * 24, "Packed. Packing list PL-2026-0001"], [12 * 24, "Shipment planned: 50,000 units to Hyderabad"]]),
+    }),
   ];
 
-  return { orders, shipments };
+  const ready = { "SO-2026-0094": 80000, "SO-2026-0102": 60000, "SO-2026-0104": 50000 };
+
+  const releases = [
+    { id: "R1", at: now - 30 * H, soId: "SO-2026-0104", qty: 50000, by: "QC Manager", qcRef: "INS-0009" },
+    { id: "R2", at: now - 4 * H, soId: "SO-2026-0102", qty: 60000, by: "QC Manager", qcRef: "" },
+    { id: "R3", at: now - 12 * 24 * H, soId: "SO-2026-0094", qty: 80000, by: "Production Manager", qcRef: "INS-0009" },
+  ];
+
+  return { ready, shipments, releases };
 }

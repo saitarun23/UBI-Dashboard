@@ -23,3 +23,12 @@ export function setOrderJob(soId, jobId) {
     /* storage blocked: ignore */
   }
 }
+// Changes the status of one sales order (Confirmed, In Production, Ready to Dispatch, Dispatched)
+export function setOrderStatus(soId, status) {
+  const list = read().map((o) => (o.id === soId ? { ...o, status } : o));
+  try {
+    localStorage.setItem(KEY, JSON.stringify(list));
+  } catch {
+    /* storage full or blocked: ignore */
+  }
+}

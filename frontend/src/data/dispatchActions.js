@@ -1,39 +1,20 @@
-import { nextShipmentId, nextChallanNo } from "./dispatchData";
-import { todayISO } from "../utils/dates";
-
 const uid = () => Math.random().toString(36).slice(2, 7);
-const line = (stage, at, note) => ({ id: `${at}${uid()}`, stage, at, note });
 
-// Partial dispatch: any quantity up to what is ready and not already planned
-export function planShipment(s, { orderId, qty, transporter, plannedFor }, at) {
-  const sh = {
-    id: nextShipmentId(s.shipments), orderId, qty: Number(qty), stage: "Planned", transporter, plannedFor,
-    pickedBy: "", batch: "", cartons: 0, weightKg: 0, vehicle: "", driver: "", freight: 0, invoiceNo: "", challanNo: "",
-    etaDate: "", receivedBy: "", shortQty: 0, deliveredOn: "",
-    timeline: [line("Planned", at, `Planned for ${transporter}`)],
-  };
-  return { state: { ...s, shipments: [sh, ...s.shipments] }, shipment: sh };
-}
+const note = (s, text, at) =>
+  text ? { ...s, history: [{ id: `${at}${uid()}`, at, text }, ...s.history].slice(0, 60) } : s;
 
-// Moves one shipment to its next stage and writes a line in its tracking timeline
-export function advance(s, id, nextStage, patch, note, at) {
-  let challanNo = "";
-  if (nextStage === "In transit") challanNo = nextChallanNo(s.shipments);
-  return {
-    ...s,
-    shipments: s.shipments.map((x) =>
-      x.id === id
-        ? {
-            ...x,
-            ...patch,
-            ...(challanNo ? { challanNo } : {}),
-            ...(nextStage === "Delivered" ? { deliveredOn: todayISO() } : {}),
-            stage: nextStage,
-            timeline: [...x.timeline, line(nextStage, at, challanNo ? `${note}, challan ${challanNo}` : note)],
-          }
-        : x
-    ),
-  };
-}
+// Finished goods that QC has released for dispatch
+export const releaseGoods = (st, soId, qty, by, qcRef, at) => ({
+  ...st,
+  ready: { ...st.ready, [soId]: (Number(st.ready[soId]) || 0) + Number(qty) },
+  releases: [{ id: `R${at}`, at, soId, qty: Number(qty), by, qcRef }, ...st.releases].slice(0, 100),
+});
 
-export const cancelShipment = (s, id) => ({ ...s, shipments: s.shipments.filter((x) => x.id !== id) });
+export const addShipment = (st, ship, at, text) => ({ ...st, shipments: [note(ship, text, at), ...st.shipments] });
+
+export const patchShipment = (st, id, patch, at, text) => ({
+  ...st,
+  shipments: st.shipments.map((s) => (s.id === id ? note({ ...s, ...patch }, text, at) : s)),
+});
+
+export const removeShipment = (st, id) => ({ ...st, shipments: st.shipments.filter((s) => s.id !== id) });

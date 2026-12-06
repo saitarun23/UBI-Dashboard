@@ -503,7 +503,7 @@ export default function Safety() {
                 return (
                   <button type="button" key={c.id} className="sf-row" onClick={() => setOpenId(c.id)}>
                     <span className={`sf-rbar grad-${stageTone[c.stage]}`} />
-                    <span className="sf-main">
+                    <span className="sf-cmain">
                       <b className="mono">{c.id}</b>
                       <strong>{c.title}</strong>
                       <em>{c.kind} - {c.location} - {fmtShort(c.date)}{c.assignedTo ? ` - ${c.assignedTo}` : ""}</em>

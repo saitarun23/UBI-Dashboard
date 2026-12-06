@@ -1,145 +1,238 @@
-import { useMemo, useState } from "react";
-import { Truck, Plus, RotateCcw, MapPin, ChevronRight, Clock, AlertTriangle, ArrowRight } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Truck, PackageCheck, Boxes, Clock, Plus, RotateCcw, ShieldAlert, Send } from "lucide-react";
 import PageHeader from "../../components/common/PageHeader";
+import Panel from "../../components/common/Panel";
+import StatCard from "../../components/common/StatCard";
 import Modal from "../../components/common/Modal";
 import RecordForm from "../../components/common/RecordForm";
 import ConfirmDialog from "../../components/common/ConfirmDialog";
 import Toast from "../../components/common/Toast";
-import useDispatch from "../../hooks/useDispatch";
-import { addDays, diffDays, todayISO, fmtShort } from "../../utils/dates";
+import useDispatchStore from "../../hooks/useDispatchStore";
+import { getSalesOrders, setOrderStatus } from "../../utils/orders";
+import { readQuality, qcHoldsFor } from "../../utils/qualityStore";
+import { addDays, todayISO, fmtShort, parseShortDate } from "../../utils/dates";
 import {
-  stages,
-  stageColor,
   transporters,
-  pickers,
-  nextLabel,
-  orderFigures,
-  fmtQty,
-  onTimeRate,
+  bays,
+  fgLocations,
+  releasers,
+  priorities,
+  prioBadge,
+  shipStages,
+  stageTone,
+  DEFAULT_PER_CARTON,
+  cartonsFor,
+  orderSummary,
+  routeProgress,
+  nextDspId,
+  nextChallanNo,
+  blankShipment,
 } from "../../data/dispatchData";
-import { planShipment, advance, cancelShipment } from "../../data/dispatchActions";
+import { releaseGoods, addShipment, patchShipment, removeShipment } from "../../data/dispatchActions";
+import { TruckBay, RouteBar, StackBar } from "./Visuals";
 import ShipmentDrawer from "./ShipmentDrawer";
+import ChallanModal from "./ChallanModal";
 import "./Dispatch.css";
 
 const NO_MODAL = {};
+const num = (v) => Number(v || 0).toLocaleString("en-IN");
+const flow = ["Release goods", "Plan shipment", "Pick", "Pack", "Dispatch", "Deliver"];
 
-/* ------------------------------------------------------------------
-   What each move asks for (blueprint steps 3 to 6)
-------------------------------------------------------------------- */
-const STEPS = {
-  Planned: {
-    next: "Picking",
-    title: "Start picking",
-    sub: "Who is picking the goods from the warehouse?",
-    label: "Start picking",
-    fields: [{ name: "pickedBy", label: "Picked by", type: "select", required: true, wide: true, options: pickers }],
-    initial: () => ({ pickedBy: "" }),
-    patch: (d) => ({ pickedBy: d.pickedBy }),
-    note: (d) => `Picked by ${d.pickedBy}`,
-  },
-  Picking: {
-    next: "Packing",
-    title: "Picking done",
-    sub: "Scan or write the finished goods batch you picked.",
-    label: "Move to packing",
-    fields: [
-      { name: "batch", label: "Finished goods batch", type: "text", required: true, placeholder: "e.g. FG-00501" },
-      { name: "cartons", label: "Cartons", type: "number", required: true },
-      { name: "weightKg", label: "Total weight (kg)", type: "number", required: true },
-    ],
-    initial: () => ({ batch: "", cartons: 0, weightKg: 0 }),
-    patch: (d) => ({ batch: d.batch, cartons: Number(d.cartons), weightKg: Number(d.weightKg) }),
-    note: (d) => `Batch ${d.batch}, ${d.cartons} cartons`,
-  },
-  Packing: {
-    next: "In transit",
-    title: "Dispatch now",
-    sub: "The delivery challan number is created when you save.",
-    label: "Dispatch",
-    fields: [
-      { name: "vehicle", label: "Vehicle number", type: "text", required: true, placeholder: "e.g. TS 09 UB 4417" },
-      { name: "driver", label: "Driver", type: "text", required: true },
-      { name: "freight", label: "Freight (₹)", type: "number" },
-      { name: "invoiceNo", label: "Invoice number", type: "text", placeholder: "e.g. INV-2026-0233" },
-      { name: "etaDays", label: "Arrives in (days)", type: "number", required: true },
-    ],
-    initial: () => ({ vehicle: "", driver: "", freight: 0, invoiceNo: "", etaDays: 2 }),
-    patch: (d) => ({ vehicle: d.vehicle, driver: d.driver, freight: Number(d.freight), invoiceNo: d.invoiceNo, etaDate: addDays(todayISO(), Number(d.etaDays)) }),
-    note: (d) => `Vehicle ${d.vehicle}`,
-  },
-  "In transit": {
-    next: "Delivered",
-    title: "Confirm delivery",
-    sub: "Who received the goods? Note anything that was short.",
-    label: "Confirm delivery",
-    fields: [
-      { name: "receivedBy", label: "Received by", type: "text", required: true, wide: true, placeholder: "e.g. Store in-charge" },
-      { name: "shortQty", label: "Quantity short (0 if none)", type: "number" },
-    ],
-    initial: () => ({ receivedBy: "", shortQty: 0 }),
-    patch: (d) => ({ receivedBy: d.receivedBy, shortQty: Number(d.shortQty) }),
-    note: (d) => (Number(d.shortQty) > 0 ? `Received by ${d.receivedBy}. ${d.shortQty} short` : `Received by ${d.receivedBy}`),
-  },
-};
-
-/* ------------------------------------------------------------------
-   Small pieces
-------------------------------------------------------------------- */
-function DueChip({ due, done }) {
-  const days = diffDays(due, todayISO());
-  if (done) return <span className="dp-due ok">Due {fmtShort(due)}</span>;
-  const tone = days < 0 ? "late" : days <= 3 ? "soon" : "ok";
-  const text = days < 0 ? `${-days}d late` : days === 0 ? "Due today" : `Due in ${days}d`;
-  return (
-    <span className={`dp-due ${tone}`}>
-      <Clock size={11} />
-      {text}
-    </span>
-  );
+function useNow(ms) {
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const timer = setInterval(() => setNow(Date.now()), ms);
+    return () => clearInterval(timer);
+  }, [ms]);
+  return now;
 }
 
-// One bar for the whole order: sent, moving, ready to plan, not made yet
-function OrderBar({ order, f }) {
-  const pct = (n) => `${(n / order.ordered) * 100}%`;
+/* ------------------------------------------------------------------
+   The form for each step of a shipment
+------------------------------------------------------------------- */
+function stepConfig(key, s, d) {
+  const used = d.shipments.filter((x) => x.id !== s.id && x.bay).map((x) => x.bay);
+  const freeBays = bays.filter((b) => !used.includes(b));
+
+  if (key === "pick") {
+    return {
+      title: "Pick the goods",
+      sub: `Take ${num(s.qty)} units from the finished goods store to a loading bay.`,
+      label: "Mark as picked",
+      fields: [
+        { name: "batch", label: "Batch or roll ID", type: "text", required: true, placeholder: "e.g. FG-00501", hint: "From the pallet label" },
+        { name: "location", label: "Picked from", type: "select", required: true, options: fgLocations },
+        { name: "cartons", label: "Cartons picked", type: "number", required: true },
+        { name: "weightKg", label: "Total weight (kg)", type: "number" },
+        { name: "bay", label: "Loading bay", type: "select", required: true, wide: true, options: freeBays, hint: "Only free bays are shown" },
+      ],
+      initial: { batch: s.batch, location: "", cartons: s.cartons, weightKg: s.weightKg, bay: "" },
+      apply: (x) => ({ stage: "Picked", batch: x.batch, location: x.location, cartons: Number(x.cartons), weightKg: Number(x.weightKg) || 0, bay: x.bay }),
+      text: (x) => `Picked from ${x.location} into ${x.bay}`,
+      done: (x) => `${s.id} is picked and loading in ${x.bay}.`,
+    };
+  }
+
+  if (key === "pack") {
+    return {
+      title: "Pack and label",
+      sub: "Check the labels on every carton. The packing list is made for you.",
+      label: "Mark as packed",
+      fields: [
+        { name: "packedBy", label: "Packed by", type: "text", required: true, placeholder: "e.g. Sunitha" },
+        { name: "labelled", label: "Labels", type: "select", required: true, options: ["Not yet", "Yes, labels checked"], hint: "Batch, customer and product on every carton" },
+      ],
+      initial: { packedBy: "", labelled: "Not yet" },
+      apply: (x) => ({ stage: "Packed", packedBy: x.packedBy, packingList: `PL-2026-${s.id.split("-").pop()}` }),
+      text: (x) => `Packed by ${x.packedBy}. Packing list PL-2026-${s.id.split("-").pop()}`,
+      done: () => `${s.id} is packed and ready to leave.`,
+    };
+  }
+
+  if (key === "dispatch") {
+    return {
+      title: "Dispatch the shipment",
+      sub: "This creates the delivery challan and frees the loading bay.",
+      label: "Dispatch",
+      fields: [
+        { name: "transporter", label: "Transporter", type: "select", options: transporters },
+        { name: "vehicle", label: "Vehicle number", type: "text", required: true, placeholder: "e.g. AP 39 TX 4821" },
+        { name: "driver", label: "Driver", type: "text", required: true },
+        { name: "expectedDate", label: "Expected delivery", type: "date", required: true },
+        { name: "freight", label: "Freight (₹)", type: "number" },
+        { name: "invoiceNo", label: "Invoice number (optional)", type: "text", hint: "Fill this when Accounts has made the invoice" },
+      ],
+      initial: {
+        transporter: transporters.includes(s.transporter) ? s.transporter : transporters[0],
+        vehicle: "", driver: "", expectedDate: s.expectedDate, freight: s.freight, invoiceNo: "",
+      },
+      apply: (x, at) => ({
+        stage: "Dispatched", transporter: x.transporter, vehicle: x.vehicle, driver: x.driver, invoiceNo: x.invoiceNo,
+        freight: Number(x.freight) || 0, expectedDate: x.expectedDate, challanNo: nextChallanNo(d.shipments), dispatchedAt: at, bay: "",
+      }),
+      text: (x) => `Dispatched on ${x.vehicle}, driver ${x.driver}. Challan ${nextChallanNo(d.shipments)}`,
+      done: () => `${s.id} has left the plant. The delivery challan is ready.`,
+    };
+  }
+
+  if (key === "deliver") {
+    return {
+      title: "Record delivery",
+      sub: "What did the customer receive?",
+      label: "Save delivery",
+      fields: [
+        { name: "receivedBy", label: "Received by", type: "text", required: true, placeholder: "e.g. Ramesh Kumar" },
+        { name: "deliveredQty", label: "Quantity received (units)", type: "number", required: true, hint: `Shipped: ${num(s.qty)}` },
+        { name: "podRef", label: "Proof of delivery", type: "text", placeholder: "e.g. Signed challan" },
+        { name: "remarks", label: "Remarks (optional)", type: "text", wide: true, placeholder: "Damage, shortage or anything else" },
+      ],
+      initial: { receivedBy: "", deliveredQty: s.qty, podRef: "Signed challan", remarks: "" },
+      apply: (x, at) => ({
+        stage: "Delivered", deliveredAt: at, receivedBy: x.receivedBy, deliveredQty: Number(x.deliveredQty),
+        discrepancy: s.qty - Number(x.deliveredQty), podRef: x.podRef, remarks: x.remarks,
+      }),
+      text: (x) => `Delivered. ${num(x.deliveredQty)} units received by ${x.receivedBy}`,
+      done: () => `${s.id} is delivered.`,
+    };
+  }
+
+  return null;
+}
+
+/* ------------------------------------------------------------------
+   Pop-up forms. Each returns nothing until it has something to show.
+------------------------------------------------------------------- */
+function NoneModal({ title, text, onClose }) {
   return (
-    <>
-      <div className="dp-seg" role="img" aria-label="Order progress">
-        <i className="sent" style={{ width: pct(f.sent) }} />
-        <i className="moving" style={{ width: pct(f.moving) }} />
-        <i className="ready" style={{ width: pct(f.plannable) }} />
+    <Modal open title={title} onClose={onClose}>
+      <p className="dp-note">{text}</p>
+      <div className="modal-actions">
+        <button type="button" className="btn btn-ghost" onClick={onClose}>
+          Close
+        </button>
       </div>
-      <ul className="dp-legend">
-        <li><i className="sent" />Sent {fmtQty(f.sent, order.unit)}</li>
-        <li><i className="moving" />In progress {fmtQty(f.moving, order.unit)}</li>
-        <li><i className="ready" />Ready {fmtQty(f.plannable, order.unit)}</li>
-        <li><i className="none" />Not made yet {fmtQty(f.notReady, order.unit)}</li>
-      </ul>
-    </>
-  );
-}
-
-function PlanModal({ form, onSubmit, onClose }) {
-  if (!form) return null;
-  const { order, figures } = form;
-  const fields = [
-    { name: "qty", label: `Quantity to send (${order.unit})`, type: "number", required: true, hint: `Up to ${fmtQty(figures.plannable, order.unit)} is ready` },
-    { name: "inDays", label: "Ship in (days)", type: "number", required: true },
-    { name: "transporter", label: "Transporter", type: "select", required: true, wide: true, options: transporters },
-  ];
-  return (
-    <Modal open title="Plan dispatch" subtitle={`${order.customer} - ${order.id}`} onClose={onClose}>
-      <RecordForm key={order.id} fields={fields} initial={{ qty: figures.plannable, inDays: 1, transporter: "" }} submitLabel="Plan shipment" onSubmit={onSubmit} onCancel={onClose} />
     </Modal>
   );
 }
 
-function StepModal({ form, onSubmit, onClose }) {
+function ReleaseModal({ form, rows, onSubmit, onClose }) {
   if (!form) return null;
-  const cfg = STEPS[form.from];
+  const list = rows.filter((r) => r.s.pending > 0);
+  if (list.length === 0) return <NoneModal title="Release finished goods" text="Every order is fully released." onClose={onClose} />;
+
+  const options = list.map((r) => `${r.o.id} - ${r.o.customer} - ${r.o.product} (${num(r.s.pending)} not ready)`);
+  const pre = options.find((o) => o.startsWith(`${form.soId} - `)) || "";
+  const fields = [
+    { name: "order", label: "Sales order", type: "select", required: true, wide: true, options },
+    { name: "qty", label: "Quantity released (units)", type: "number", required: true, hint: "Goods that have passed QC and are in the finished goods store" },
+    { name: "by", label: "Released by", type: "select", required: true, options: releasers },
+    { name: "qcRef", label: "Final inspection number (optional)", type: "text", wide: true, placeholder: "e.g. INS-0009" },
+  ];
+  return (
+    <Modal open title="Release finished goods" subtitle="Only goods that passed quality control can be dispatched." onClose={onClose}>
+      <RecordForm key={form.soId || "any"} fields={fields} initial={{ order: pre, qty: "", by: "", qcRef: "" }} submitLabel="Release" onSubmit={onSubmit} onCancel={onClose} />
+    </Modal>
+  );
+}
+
+function PlanModal({ form, rows, onSubmit, onClose }) {
+  if (!form) return null;
+  const list = rows.filter((r) => r.s.available > 0);
+  if (list.length === 0) {
+    return <NoneModal title="Plan a shipment" text="No goods are ready to plan. Release finished goods first." onClose={onClose} />;
+  }
+  const options = list.map((r) => `${r.o.id} - ${r.o.customer} - ${r.o.product} (${num(r.s.available)} ready)`);
+  const pre = options.find((o) => o.startsWith(`${form.soId} - `)) || "";
+  const preRow = list.find((r) => r.o.id === form.soId);
+  const fields = [
+    { name: "order", label: "Sales order", type: "select", required: true, wide: true, options },
+    { name: "qty", label: "Quantity to ship (units)", type: "number", required: true, hint: "Ship less than the ready quantity for a partial dispatch" },
+    { name: "destination", label: "Destination", type: "text", required: true, placeholder: "e.g. Hyderabad" },
+    { name: "expectedDate", label: "Expected delivery", type: "date", required: true },
+    { name: "transporter", label: "Transporter", type: "select", options: transporters },
+    { name: "priority", label: "Priority", type: "select", options: priorities },
+    { name: "perCarton", label: "Units per carton", type: "number", required: true },
+    { name: "freight", label: "Freight (₹)", type: "number" },
+  ];
+  return (
+    <Modal open title="Plan a shipment" subtitle="Reserve released goods for one delivery." onClose={onClose}>
+      <RecordForm
+        key={form.soId || "any"}
+        fields={fields}
+        initial={{
+          order: pre, qty: preRow ? preRow.s.available : "", destination: "", expectedDate: addDays(todayISO(), 3),
+          transporter: transporters[0], priority: "Normal", perCarton: DEFAULT_PER_CARTON, freight: 0,
+        }}
+        submitLabel="Plan shipment"
+        onSubmit={onSubmit}
+        onCancel={onClose}
+      />
+    </Modal>
+  );
+}
+
+function StepModal({ stepKey, shipId, cfg, onSubmit, onClose }) {
   if (!cfg) return null;
   return (
     <Modal open title={cfg.title} subtitle={cfg.sub} onClose={onClose}>
-      <RecordForm key={form.id + form.from} fields={cfg.fields} initial={cfg.initial()} submitLabel={cfg.label} onSubmit={onSubmit} onCancel={onClose} />
+      <RecordForm key={stepKey + shipId} fields={cfg.fields} initial={cfg.initial} submitLabel={cfg.label} onSubmit={onSubmit} onCancel={onClose} />
+    </Modal>
+  );
+}
+
+function EditModal({ form, onSubmit, onClose }) {
+  if (!form) return null;
+  const fields = [
+    { name: "destination", label: "Destination", type: "text", required: true },
+    { name: "expectedDate", label: "Expected delivery", type: "date", required: true },
+    { name: "transporter", label: "Transporter", type: "select", options: transporters },
+    { name: "priority", label: "Priority", type: "select", options: priorities },
+    { name: "freight", label: "Freight (₹)", type: "number" },
+    ...(form.stage === "Planned" ? [{ name: "perCarton", label: "Units per carton", type: "number", required: true }] : []),
+  ];
+  return (
+    <Modal open title="Edit shipment" subtitle={form.id} onClose={onClose}>
+      <RecordForm key={form.id} fields={fields} initial={form.values} submitLabel="Save changes" onSubmit={onSubmit} onCancel={onClose} />
     </Modal>
   );
 }
@@ -148,76 +241,184 @@ function StepModal({ form, onSubmit, onClose }) {
    The page
 ------------------------------------------------------------------- */
 export default function Dispatch() {
-  const [d, setD, resetD] = useDispatch();
+  const [d, setD, resetD] = useDispatchStore();
+  const [orders, setOrders] = useState(getSalesOrders);
+  const quality = useMemo(() => readQuality(), []);
+  const now = useNow(60000);
+
   const [openId, setOpenId] = useState(null);
+  const [challanId, setChallanId] = useState(null);
   const [modal, setModal] = useState(null);
   const [toast, setToast] = useState(null);
-  const [customer, setCustomer] = useState("All customers");
+  const [orderFilter, setOrderFilter] = useState("To ship");
+  const [shipFilter, setShipFilter] = useState("Active");
 
-  const m = modal || NO_MODAL; // never null, so handlers can read m.id safely
+  const m = modal || NO_MODAL;
   const at = (type) => (m.type === type ? modal : null);
-  const say = (text, kind = "ok") => setToast({ text, kind, id: Date.now() });
+  const say = (text, kind = "ok") => setToast({ text, kind });
+  const clearToast = useCallback(() => setToast(null), []);
   const closeModal = () => setModal(null);
 
-  const orderById = useMemo(() => Object.fromEntries(d.orders.map((o) => [o.id, o])), [d.orders]);
-  const figures = useMemo(() => Object.fromEntries(d.orders.map((o) => [o.id, orderFigures(o, d.shipments)])), [d.orders, d.shipments]);
-  const openShipment = d.shipments.find((x) => x.id === openId) || null;
+  const rows = useMemo(
+    () => orders.map((o) => ({ o, s: orderSummary(o, d.ready, d.shipments), holds: qcHoldsFor(quality, o.job) })),
+    [orders, d.ready, d.shipments, quality]
+  );
 
-  const waiting = d.orders.filter((o) => figures[o.id].plannable > 0).length;
-  const ontime = onTimeRate(d.shipments, d.orders);
-  const customers = ["All customers", ...new Set(d.orders.map((o) => o.customer))];
-  const board = d.shipments.filter((x) => customer === "All customers" || orderById[x.orderId]?.customer === customer);
+  const openShip = d.shipments.find((x) => x.id === openId) || null;
+  const challanShip = d.shipments.find((x) => x.id === challanId) || null;
+  const onRoad = d.shipments.filter((s) => s.stage === "Dispatched");
+  const lateCount = onRoad.filter((s) => routeProgress(s, now).late).length;
+  const inBays = d.shipments.filter((s) => s.stage === "Picked" || s.stage === "Packed").length;
+  const readyUnits = rows.reduce((t, r) => t + r.s.available, 0);
+  const notReady = rows.reduce((t, r) => t + r.s.pending, 0);
 
-  /* ----- plan ----- */
-  const openPlan = (order) => setModal({ type: "plan", order, figures: figures[order.id] });
-
-  const savePlan = (v) => {
-    const order = m.order;
-    const room = figures[order.id].plannable;
-    if (!(Number(v.qty) > 0)) return say("The quantity must be more than 0.", "warn");
-    if (Number(v.qty) > room) return say(`Only ${fmtQty(room, order.unit)} is ready. Send less, or wait for more to be released.`, "warn");
-    if (!(Number(v.inDays) >= 0)) return say("Ship in days cannot be negative.", "warn");
-    const { state, shipment } = planShipment(d, { orderId: order.id, qty: v.qty, transporter: v.transporter, plannedFor: addDays(todayISO(), Number(v.inDays)) }, Date.now());
-    setD(state);
-    const left = room - Number(v.qty);
-    say(`${shipment.id} planned.${left > 0 ? ` ${fmtQty(left, order.unit)} still ready for another shipment.` : ""}`);
-    closeModal();
+  /* ----- keep the sales order status in step ----- */
+  const syncOrder = (soId, ships) => {
+    const o = orders.find((x) => x.id === soId);
+    if (!o) return;
+    const sent = ships
+      .filter((s) => s.soId === soId && (s.stage === "Dispatched" || s.stage === "Delivered"))
+      .reduce((t, s) => t + Number(s.qty), 0);
+    if (sent <= 0) return;
+    setOrderStatus(soId, sent >= Number(o.qty) ? "Dispatched" : "Ready to Dispatch");
+    setOrders(getSalesOrders());
   };
 
-  /* ----- move forward ----- */
-  const openNext = (x) => setModal({ type: "step", id: x.id, from: x.stage });
-
-  const saveStep = (v) => {
-    const x = d.shipments.find((q) => q.id === m.id);
-    const cfg = STEPS[m.from];
-    if (!x || !cfg) return closeModal();
-    if (m.from === "Picking" && !(Number(v.cartons) > 0 && Number(v.weightKg) > 0)) return say("Cartons and weight must be more than 0.", "warn");
-    if (m.from === "Packing" && !(Number(v.etaDays) >= 0)) return say("Arrives in days cannot be negative.", "warn");
-    if (m.from === "In transit" && !(Number(v.shortQty) >= 0 && Number(v.shortQty) <= x.qty)) return say(`Quantity short must be between 0 and ${x.qty}.`, "warn");
-    setD((s) => advance(s, x.id, cfg.next, cfg.patch(v), cfg.note(v), Date.now()));
-    say(cfg.next === "In transit" ? `${x.id} is on its way.` : cfg.next === "Delivered" ? `${x.id} delivered.` : `${x.id} moved to ${cfg.next.toLowerCase()}.`);
+  /* ----- release goods ----- */
+  const saveRelease = (x) => {
+    const soId = String(x.order).split(" - ")[0];
+    const row = rows.find((r) => r.o.id === soId);
+    if (!row) return say("Choose an order.", "warn");
+    const qty = Number(x.qty);
+    if (!(qty > 0)) return say("Quantity must be more than 0.", "warn");
+    if (qty > row.s.pending) return say(`Only ${num(row.s.pending)} units are not released yet.`, "warn");
+    if (row.holds.length > 0) {
+      return say(`Cannot release. ${row.holds.map((n) => n.id).join(", ")} is still open for ${row.o.job}. Close it in Quality first.`, "warn");
+    }
+    setD((s) => releaseGoods(s, soId, qty, x.by, x.qcRef, Date.now()));
     closeModal();
+    say(`${num(qty)} units of ${row.o.product} released for dispatch.`);
   };
 
-  const askCancel = (x) =>
+  /* ----- plan a shipment ----- */
+  const savePlan = (x) => {
+    const soId = String(x.order).split(" - ")[0];
+    const row = rows.find((r) => r.o.id === soId);
+    if (!row) return say("Choose an order.", "warn");
+    const qty = Number(x.qty);
+    if (!(qty > 0)) return say("Quantity must be more than 0.", "warn");
+    if (qty > row.s.available) return say(`Only ${num(row.s.available)} units are ready to plan.`, "warn");
+    if (!(Number(x.perCarton) > 0)) return say("Units per carton must be more than 0.", "warn");
+    if (x.expectedDate < todayISO()) return say("Expected delivery cannot be in the past.", "warn");
+
+    const id = nextDspId(d.shipments);
+    const ship = {
+      ...blankShipment(), id, soId, customer: row.o.customer, product: row.o.product, qty,
+      perCarton: Number(x.perCarton), cartons: cartonsFor(qty, x.perCarton), destination: x.destination,
+      transporter: x.transporter, priority: x.priority, expectedDate: x.expectedDate,
+      freight: Number(x.freight) || 0, stage: "Planned", createdAt: Date.now(),
+    };
+    const partial = qty < row.s.pending + row.s.available;
+    setD((s) => addShipment(s, ship, Date.now(), `Shipment planned: ${num(qty)} units to ${x.destination}`));
+    closeModal();
+    setOpenId(id);
+    say(partial ? `${id} planned. This is a partial dispatch, the rest stays pending.` : `${id} planned.`);
+  };
+
+  /* ----- the steps of a shipment ----- */
+  const openStep = (key, s) => {
+    const used = d.shipments.filter((x) => x.id !== s.id && x.bay).length;
+    if (key === "pick" && used >= bays.length) return say("All loading bays are in use. Dispatch a loaded shipment first.", "warn");
+    setModal({ type: "step", step: key, id: s.id });
+  };
+
+  const modalShip = m.type === "step" ? d.shipments.find((x) => x.id === m.id) || null : null;
+  const stepCfg = modalShip ? stepConfig(m.step, modalShip, d) : null;
+
+  const doStep = (data) => {
+    const s = modalShip;
+    const cfg = stepCfg;
+    if (!s || !cfg) return closeModal();
+
+    if (m.step === "pick" && !(Number(data.cartons) > 0)) return say("Cartons picked must be more than 0.", "warn");
+    if (m.step === "pack" && data.labelled !== "Yes, labels checked") {
+      return say("Check the labels on every carton first, then choose Yes, labels checked.", "warn");
+    }
+    if (m.step === "dispatch" && data.expectedDate < todayISO()) return say("Expected delivery cannot be in the past.", "warn");
+    if (m.step === "deliver" && !(Number(data.deliveredQty) >= 0 && Number(data.deliveredQty) <= s.qty)) {
+      return say(`Quantity received must be between 0 and ${num(s.qty)}.`, "warn");
+    }
+
+    const time = Date.now();
+    const patch = cfg.apply(data, time);
+    setD((st) => patchShipment(st, s.id, patch, time, cfg.text(data)));
+
+    if (m.step === "dispatch" || m.step === "deliver") {
+      syncOrder(s.soId, d.shipments.map((x) => (x.id === s.id ? { ...x, ...patch } : x)));
+    }
+
+    const short = m.step === "deliver" ? s.qty - Number(data.deliveredQty) : 0;
+    closeModal();
+    if (short > 0) say(`${s.id} delivered, but ${num(short)} units were short. Check with the customer.`, "warn");
+    else say(cfg.done(data));
+  };
+
+  /* ----- edit and delete ----- */
+  const openEdit = (s) =>
     setModal({
-      type: "ask",
-      title: "Cancel this shipment?",
-      message: `${x.id} will be removed and its quantity goes back to ready stock.`,
-      label: "Yes, cancel it",
-      run: () => {
-        setD((s) => cancelShipment(s, x.id));
-        setOpenId(null);
-        closeModal();
-        say(`${x.id} cancelled.`, "delete");
+      type: "edit",
+      id: s.id,
+      stage: s.stage,
+      values: {
+        destination: s.destination,
+        expectedDate: s.expectedDate,
+        transporter: transporters.includes(s.transporter) ? s.transporter : transporters[0],
+        priority: s.priority,
+        freight: s.freight,
+        perCarton: s.perCarton,
       },
     });
+
+  const saveEdit = (x) => {
+    const s = d.shipments.find((y) => y.id === m.id);
+    if (!s) return closeModal();
+    const patch = {
+      destination: x.destination, expectedDate: x.expectedDate, transporter: x.transporter,
+      priority: x.priority, freight: Number(x.freight) || 0,
+    };
+    if (s.stage === "Planned") {
+      if (!(Number(x.perCarton) > 0)) return say("Units per carton must be more than 0.", "warn");
+      patch.perCarton = Number(x.perCarton);
+      patch.cartons = cartonsFor(s.qty, x.perCarton);
+    }
+    setD((st) => patchShipment(st, s.id, patch, Date.now(), "Details edited"));
+    closeModal();
+    say(`${s.id} saved.`);
+  };
+
+  const askDelete = (s) => {
+    if (s.stage === "Dispatched" || s.stage === "Delivered") {
+      return say("A dispatched shipment cannot be deleted. It has a delivery challan on record.", "warn");
+    }
+    setModal({
+      type: "ask",
+      title: "Delete this shipment?",
+      message: `${s.id} (${num(s.qty)} units for ${s.customer}) will be removed. The goods go back to ready to plan.`,
+      label: "Yes, delete",
+      run: () => {
+        setD((st) => removeShipment(st, s.id));
+        setOpenId(null);
+        closeModal();
+        say(`${s.id} deleted.`, "delete");
+      },
+    });
+  };
 
   const askReset = () =>
     setModal({
       type: "ask",
       title: "Reset demo data?",
-      message: "Everything you added or changed on this page will be replaced by the starting data.",
+      message: "Everything you added or changed on this page will be replaced by the starting data. Sales order statuses are not changed.",
       label: "Yes, reset",
       run: () => {
         resetD();
@@ -227,136 +428,203 @@ export default function Dispatch() {
       },
     });
 
-  const api = { onNext: openNext, onCancel: askCancel };
+  const api = {
+    onStep: (key) => openShip && openStep(key, openShip),
+    onChallan: () => openShip && setChallanId(openShip.id),
+    onEdit: () => openShip && openEdit(openShip),
+    onDelete: () => openShip && askDelete(openShip),
+  };
+
+  /* ----- lists ----- */
+  const shownRows = rows.filter((r) =>
+    orderFilter === "To ship" ? r.s.dispatched < r.s.ordered : orderFilter === "Done" ? r.s.dispatched >= r.s.ordered : true
+  );
+  const shownShips = d.shipments.filter((s) =>
+    shipFilter === "Active" ? s.stage !== "Delivered" : shipFilter === "Delivered" ? s.stage === "Delivered" : true
+  );
 
   return (
     <div className="dp">
-      <PageHeader icon={Truck} title="Dispatch and Distribution" description="See what is ready to ship, plan shipments (full or partial), and follow each one until the customer receives it.">
-        <button type="button" className="btn btn-ghost" onClick={askReset}>
-          <RotateCcw size={15} />
-          Reset demo data
-        </button>
+      <PageHeader icon={Truck} title="Dispatch and Distribution" description="Release finished goods, load the trucks, send them out and confirm delivery.">
+        <div className="dp-actions">
+          <button type="button" className="btn btn-ghost" onClick={askReset}>
+            <RotateCcw size={15} />
+            Reset demo data
+          </button>
+          <button type="button" className="btn btn-ghost" onClick={() => setModal({ type: "release", soId: "" })}>
+            <PackageCheck size={15} />
+            Release goods
+          </button>
+          <button type="button" className="btn btn-primary" onClick={() => setModal({ type: "plan", soId: "" })}>
+            <Plus size={16} />
+            Plan shipment
+          </button>
+        </div>
       </PageHeader>
 
-      {/* The flow, left to right, with live counts */}
-      <div className="dp-flow" aria-label="Dispatch flow">
-        <div className="dp-step ready">
-          <small>Ready to plan</small>
-          <b>{waiting}</b>
-          <span>order{waiting === 1 ? "" : "s"}</span>
-        </div>
-        {stages.map((s) => (
-          <div key={s} className="dp-step-wrap">
-            <ChevronRight size={18} className="dp-arrow" />
-            <div className="dp-step" style={{ "--c": stageColor[s] }}>
-              <small>{s}</small>
-              <b>{d.shipments.filter((x) => x.stage === s).length}</b>
-              <span>shipment{d.shipments.filter((x) => x.stage === s).length === 1 ? "" : "s"}</span>
-            </div>
-          </div>
+      <div className="stats-grid">
+        <StatCard icon={Boxes} tone="green" value={num(readyUnits)} label="Ready To Ship" help="Units that QC released and that are not in a shipment yet." />
+        <StatCard icon={PackageCheck} tone="purple" value={inBays} label="In Loading Bays" help="Shipments that are picked or packed and waiting to leave." />
+        <StatCard icon={Truck} tone="amber" value={onRoad.length} label="On The Road" help={`Shipments that have left and are not delivered yet. ${lateCount} are late.`} />
+        <StatCard icon={Clock} tone="blue" value={num(notReady)} label="Not Ready Yet" help="Units on open sales orders that have not been released by QC." />
+      </div>
+
+      <ol className="dp-flow" aria-label="Dispatch steps">
+        {flow.map((f, i) => (
+          <li key={f}>
+            <span>{i + 1}</span>
+            {f}
+          </li>
         ))}
-        <div className="dp-ontime">
-          <small>Delivered on time</small>
-          <b>{ontime === null ? "-" : `${ontime}%`}</b>
+      </ol>
+
+      <Panel title="Loading bays" subtitle={`${inBays} of ${bays.length} bays in use`} help="Each square is a carton. Violet means picked, green means packed and ready. A bay is freed when its shipment is dispatched.">
+        <div className="dp-bays">
+          {bays.map((b) => {
+            const ship = d.shipments.find((s) => s.bay === b && (s.stage === "Picked" || s.stage === "Packed"));
+            return <TruckBay key={b} bay={b} ship={ship || null} onOpen={() => ship && setOpenId(ship.id)} />;
+          })}
+        </div>
+      </Panel>
+
+      <div className="dp-main">
+        <Panel title="Orders to ship" subtitle="Where the units of each order are right now" help="Green is dispatched, blue is in a shipment, yellow is ready to plan, grey is not released yet.">
+          <div className="dp-chips">
+            {["To ship", "Done", "All"].map((f) => (
+              <button key={f} type="button" className={`dp-chip ${orderFilter === f ? "on" : ""}`} onClick={() => setOrderFilter(f)}>
+                {f}
+              </button>
+            ))}
+          </div>
+
+          {shownRows.length === 0 ? (
+            <div className="dp-empty"><p>No orders here.</p></div>
+          ) : (
+            <div className="dp-orders">
+              {shownRows.map((r) => (
+                <article key={r.o.id} className="dp-order">
+                  <div className="dp-order-head">
+                    <div>
+                      <b className="mono">{r.o.id}</b>
+                      <strong>{r.o.customer}</strong>
+                      <span>{r.o.product}</span>
+                    </div>
+                    <div className="dp-need">
+                      <small>Needed by</small>
+                      <b>{fmtShort(parseShortDate(r.o.delivery))}</b>
+                    </div>
+                  </div>
+
+                  <StackBar sum={r.s} />
+
+                  {r.holds.length > 0 && (
+                    <p className="dp-hold">
+                      <ShieldAlert size={14} />
+                      QC hold: {r.holds.map((n) => n.id).join(", ")} is open on {r.o.job}. These goods cannot be released yet.
+                    </p>
+                  )}
+
+                  <div className="dp-order-btns">
+                    {r.s.pending > 0 && (
+                      <button type="button" className="btn btn-ghost btn-sm" onClick={() => setModal({ type: "release", soId: r.o.id })}>
+                        <PackageCheck size={14} />
+                        Release goods
+                      </button>
+                    )}
+                    {r.s.available > 0 && (
+                      <button type="button" className="btn btn-primary btn-sm" onClick={() => setModal({ type: "plan", soId: r.o.id })}>
+                        <Send size={14} />
+                        Plan shipment
+                      </button>
+                    )}
+                  </div>
+                </article>
+              ))}
+            </div>
+          )}
+        </Panel>
+
+        <div className="dp-col">
+          <Panel title="On the road" subtitle={onRoad.length === 0 ? "No truck is out" : `${onRoad.length} shipment${onRoad.length > 1 ? "s" : ""}, ${lateCount} late`} help="The truck moves along the road as time passes. It turns red if the expected delivery date has passed.">
+            {onRoad.length === 0 ? (
+              <p className="dp-note">Nothing is on the road right now.</p>
+            ) : (
+              <ul className="dp-road">
+                {onRoad.map((s) => {
+                  const late = routeProgress(s, now).late;
+                  return (
+                    <li key={s.id}>
+                      <div className="dp-road-top">
+                        <span>
+                          <b className="mono">{s.id}</b>
+                          <strong>{s.customer}</strong>
+                        </span>
+                        <span className={`badge badge-${late ? "red" : "blue"}`}>{late ? "Late" : `ETA ${fmtShort(s.expectedDate)}`}</span>
+                      </div>
+                      <RouteBar ship={s} now={now} />
+                      <div className="dp-road-btns">
+                        <button type="button" className="btn btn-primary btn-sm" onClick={() => openStep("deliver", s)}>
+                          Record delivery
+                        </button>
+                        <button type="button" className="btn btn-ghost btn-sm" onClick={() => setOpenId(s.id)}>
+                          Open
+                        </button>
+                      </div>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+          </Panel>
+
+          <Panel title="Shipments" subtitle={`${shownShips.length} shown`} help="Every shipment, with its step. Click one to see its steps, challan and history.">
+            <div className="dp-chips">
+              {["Active", "Delivered", "All"].map((f) => (
+                <button key={f} type="button" className={`dp-chip ${shipFilter === f ? "on" : ""}`} onClick={() => setShipFilter(f)}>
+                  {f}
+                </button>
+              ))}
+            </div>
+            {shownShips.length === 0 ? (
+              <div className="dp-empty"><p>No shipments here.</p></div>
+            ) : (
+              <div className="dp-ships">
+                {shownShips.map((s) => {
+                  const si = shipStages.indexOf(s.stage);
+                  return (
+                    <button type="button" key={s.id} className="dp-ship" onClick={() => setOpenId(s.id)}>
+                      <span className={`dp-sbar grad-${stageTone[s.stage]}`} />
+                      <span className="dp-smain">
+                        <b className="mono">{s.id}</b>
+                        <strong>{s.customer}</strong>
+                        <em>{num(s.qty)} units to {s.destination}</em>
+                      </span>
+                      <span className="dp-dots" aria-label={`Step: ${s.stage}`}>
+                        {shipStages.map((st, i) => (
+                          <i key={st} className={i <= si ? `grad-${stageTone[st]}` : ""} title={st} />
+                        ))}
+                        <b>{s.stage}</b>
+                      </span>
+                      <span className={`badge badge-${prioBadge[s.priority] || "blue"}`}>{s.priority}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </Panel>
         </div>
       </div>
 
-      <div className="dp-layout">
-        {/* ---------- Left: orders waiting ---------- */}
-        <aside className="dp-orders">
-          <h3>Orders waiting <em>{d.orders.length}</em></h3>
-          <p className="dp-sub">Sorted by due date. Ready means released by QC and not yet planned.</p>
-          {d.orders
-            .slice()
-            .sort((a, b) => (a.due < b.due ? -1 : 1))
-            .map((o) => {
-              const f = figures[o.id];
-              return (
-                <article key={o.id} className={`dp-order ${o.priority === "Urgent" ? "urgent" : ""}`}>
-                  <header>
-                    <div>
-                      <b>{o.customer}</b>
-                      <small>{o.id} - {o.product}</small>
-                    </div>
-                    <DueChip due={o.due} done={f.pending === 0} />
-                  </header>
-                  <p className="dp-city"><MapPin size={12} />{o.city}{o.priority !== "Normal" && <span className={`dp-prio ${o.priority.toLowerCase()}`}>{o.priority}</span>}</p>
-                  <OrderBar order={o} f={f} />
-                  <button type="button" className="btn btn-primary btn-sm" disabled={f.plannable === 0} onClick={() => openPlan(o)}>
-                    <Plus size={14} />
-                    {f.plannable > 0 ? `Plan dispatch (${fmtQty(f.plannable, o.unit)} ready)` : "Nothing ready to plan"}
-                  </button>
-                </article>
-              );
-            })}
-        </aside>
+      <ShipmentDrawer ship={openShip} api={api} onClose={() => setOpenId(null)} />
+      <ChallanModal ship={challanShip} onClose={() => setChallanId(null)} />
 
-        {/* ---------- Right: the board ---------- */}
-        <section className="dp-boardwrap">
-          <div className="dp-boardbar">
-            <h3>Shipments</h3>
-            <select value={customer} onChange={(e) => setCustomer(e.target.value)} aria-label="Filter by customer">
-              {customers.map((c) => (<option key={c}>{c}</option>))}
-            </select>
-          </div>
-          <div className="dp-board">
-            {stages.map((s) => {
-              const list = board.filter((x) => x.stage === s);
-              return (
-                <div key={s} className="dp-col" style={{ "--c": stageColor[s] }}>
-                  <header>
-                    <i />
-                    <b>{s}</b>
-                    <em>{list.length}</em>
-                  </header>
-                  {list.length === 0 && <div className="dp-none">Nothing here</div>}
-                  {list.map((x) => {
-                    const o = orderById[x.orderId];
-                    const late = x.etaDate && x.stage === "In transit" && x.etaDate > o.due;
-                    return (
-                      <article key={x.id} className="dp-card" onClick={() => setOpenId(x.id)}>
-                        <div className="dp-card-top">
-                          <b className="mono">{x.id}</b>
-                          <span>{x.transporter}</span>
-                        </div>
-                        <strong>{o.customer}</strong>
-                        <div className="dp-qty">{fmtQty(x.qty, o.unit)}</div>
-                        <small className="dp-meta"><MapPin size={11} />{o.city}{x.vehicle ? ` - ${x.vehicle}` : ""}</small>
-                        {x.stage === "Planned" && <small className="dp-meta">Ship by {fmtShort(x.plannedFor)}</small>}
-                        {x.stage === "In transit" && (
-                          <small className={`dp-meta ${late ? "bad" : ""}`}>
-                            {late && <AlertTriangle size={11} />}
-                            Arrives {fmtShort(x.etaDate)}{late ? ", after the due date" : ""}
-                          </small>
-                        )}
-                        {x.stage === "Delivered" && (
-                          <small className={`dp-meta ${x.shortQty > 0 ? "bad" : ""}`}>
-                            {x.shortQty > 0 ? `${fmtQty(x.shortQty, o.unit)} short` : "Delivered in full"}
-                          </small>
-                        )}
-                        {nextLabel[x.stage] && (
-                          <button type="button" className="dp-go" onClick={(e) => { e.stopPropagation(); openNext(x); }}>
-                            {nextLabel[x.stage]}
-                            <ArrowRight size={14} />
-                          </button>
-                        )}
-                      </article>
-                    );
-                  })}
-                </div>
-              );
-            })}
-          </div>
-        </section>
-      </div>
-
-      <ShipmentDrawer shipment={openShipment} order={openShipment ? orderById[openShipment.orderId] : null} api={api} onClose={() => setOpenId(null)} />
-
-      <PlanModal form={at("plan")} onSubmit={savePlan} onClose={closeModal} />
-      <StepModal form={at("step")} onSubmit={saveStep} onClose={closeModal} />
+      <ReleaseModal form={at("release")} rows={rows} onSubmit={saveRelease} onClose={closeModal} />
+      <PlanModal form={at("plan")} rows={rows} onSubmit={savePlan} onClose={closeModal} />
+      <StepModal stepKey={m.step} shipId={m.id} cfg={stepCfg} onSubmit={doStep} onClose={closeModal} />
+      <EditModal form={at("edit")} onSubmit={saveEdit} onClose={closeModal} />
       {at("ask") && <ConfirmDialog open title={m.title} message={m.message} confirmLabel={m.label} onConfirm={m.run} onCancel={closeModal} />}
 
-      <Toast toast={toast} onDone={() => setToast(null)} />
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   );
 }
