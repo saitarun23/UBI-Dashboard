@@ -16,6 +16,7 @@ import Safety from "./pages/Safety/Safety";
 import Dispatch from "./pages/Dispatch/Dispatch";
 import Hr from "./pages/Hr/Hr";
 import Finance from "./pages/Finance/Finance";
+import Expenses from "./pages/Expenses/Expenses";
 import ModulePlaceholder from "./pages/ModulePlaceholder";
 import { allModules } from "./data/navigation";
 
@@ -36,6 +37,7 @@ const pages = {
   "/dispatch": <Dispatch />,
   "/hr": <Hr />,
   "/finance": <Finance />,
+  "/expenses": <Expenses />,
 };
 
 export default function App() {

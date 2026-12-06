@@ -77,7 +77,6 @@ export const expense = (s, { date, acct, amount, bank, memo, tax = 0 }) =>
     { a: "1300", dr: tax, cr: 0 },
     { a: bank, dr: 0, cr: amount },
   ]);
-
 export const toggleCleared = (s, key) => ({ ...s, cleared: { ...s.cleared, [key]: !s.cleared[key] } });
 
 /* ---------- Starting data ---------- */
