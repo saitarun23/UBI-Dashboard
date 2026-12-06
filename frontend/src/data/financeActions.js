@@ -79,6 +79,28 @@ export const expense = (s, { date, acct, amount, bank, memo, tax = 0 }) =>
   ]);
 export const toggleCleared = (s, key) => ({ ...s, cleared: { ...s.cleared, [key]: !s.cleared[key] } });
 
+// A bank loan arrives in the bank account
+export const loanDisburse = (s, { date, loanNo, bank, amount, memo }) =>
+  post(s, date, loanNo, memo, [
+    { a: bank, dr: amount, cr: 0 },
+    { a: "2400", dr: 0, cr: amount },
+  ]);
+
+// A loan taken before these books started: record what is still owed, against the owner's capital
+export const loanOpening = (s, { date, loanNo, amount }) =>
+  post(s, date, loanNo, `Opening balance of loan ${loanNo}`, [
+    { a: "3000", dr: amount, cr: 0 },
+    { a: "2400", dr: 0, cr: amount },
+  ]);
+
+// One EMI. The principal part pays down the loan. Only the interest part is an expense.
+export const emiPayment = (s, { date, loanNo, bank, principal, interest, memo }) =>
+  post(s, date, loanNo, memo, [
+    { a: "2400", dr: principal, cr: 0 },
+    { a: "5700", dr: interest, cr: 0 },
+    { a: bank, dr: 0, cr: principal + interest },
+  ]);
+
 /* ---------- Starting data ---------- */
 export function seedFinance() {
   let s = { journal: [], invoices: [], bills: [], receipts: [], payments: [], cleared: {} };

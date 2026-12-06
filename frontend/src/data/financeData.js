@@ -23,10 +23,14 @@ export const chart = [
   { code: "5400", name: "Gas, diesel and fuel", type: "Expense" },
   { code: "5500", name: "Admin and employee expenses", type: "Expense" },
   { code: "5600", name: "Maintenance and other expenses", type: "Expense" },
-    { code: "5300", name: "Factory rent", type: "Expense" },
+  { code: "5300", name: "Factory rent", type: "Expense" },
   { code: "5400", name: "Gas, diesel and fuel", type: "Expense" },
   { code: "5500", name: "Admin and employee expenses", type: "Expense" },
   { code: "5600", name: "Maintenance and other expenses", type: "Expense" },
+  { code: "2300", name: "Advances from customers", type: "Liability" },
+  { code: "2400", name: "Bank loans", type: "Liability" },
+  { code: "5600", name: "Maintenance and other expenses", type: "Expense" },
+  { code: "5700", name: "Loan interest (finance cost)", type: "Expense" },
 ];
 export const acctName = (code) => (chart.find((a) => a.code === code) || {}).name || code;
 export const acctType = (code) => (chart.find((a) => a.code === code) || {}).type || "";
