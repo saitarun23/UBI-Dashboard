@@ -3,7 +3,7 @@ import { addDays, todayISO, parseISO, toISO } from "../utils/dates";
 /* ---------- Lists (blueprint Module 12) ---------- */
 export const departments = ["Printing", "Lamination", "Slitting", "Pouching", "Extrusion", "Stores", "QC", "Maintenance", "Accounts"];
 export const shifts = ["Shift A", "Shift B", "Shift C"];
-export const deptColor = { Printing: "blue", Lamination: "teal", Slitting: "orange", Pouching: "pink", Extrusion: "violet", Stores: "yellow", QC: "green", Maintenance: "rose", Accounts: "purple" };
+export const deptColor = { Printing: "blue", Lamination: "teal", Slitting: "orange", Pouching: "pink", Extrusion: "violet", Stores: "yellow", QC: "green", Maintenance: "rose", Accounts: "indigo" };
 
 // What one mark in the attendance grid means. Click a cell to go to the next one.
 export const codes = ["P", "A", "H", "L", "LT"];

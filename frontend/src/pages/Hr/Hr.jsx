@@ -1,4 +1,4 @@
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { UsersRound, RotateCcw, Search, UserPlus, Check, X, CalendarPlus } from "lucide-react";
 import PageHeader from "../../components/common/PageHeader";
 import Modal from "../../components/common/Modal";
@@ -9,7 +9,7 @@ import useHr from "../../hooks/useHr";
 import { addDays, todayISO, fmtShort } from "../../utils/dates";
 import {
   departments, shifts, deptColor, initials, leaveTypes, leaveUsed, approvers, payrollSteps,
-  isSunday, monthName, nextId,
+  isSunday, monthName, nextId, shiftMonth, monthOf, getRun,
 } from "../../data/hrData";
 import { addEmployee, patchEmployee, addLeave, decideLeave, addAdvance } from "../../data/hrActions";
 import AttendanceGrid from "./AttendanceGrid";
@@ -56,7 +56,7 @@ function LeaveModal({ form, people, onSubmit, onClose }) {
     { name: "who", label: "Employee", type: "select", required: true, wide: true, options: people },
     { name: "type", label: "Leave type", type: "select", options: Object.keys(leaveTypes) },
     { name: "days", label: "Number of days", type: "number", required: true },
-    { name: "from", label: "First day (YYYY-MM-DD)", type: "text", required: true },
+    { name: "from", label: "First day", type: "date", required: true },
     { name: "reason", label: "Reason", type: "text", wide: true },
   ];
   return (
@@ -96,6 +96,7 @@ export default function Hr() {
   const m = modal || NO_MODAL; // never null, so handlers can read m.id safely
   const at = (type) => (m.type === type ? modal : null);
   const say = (text, kind = "ok") => setToast({ text, kind, id: Date.now() });
+  const clearToast = useCallback(() => setToast(null), []);
   const closeModal = () => setModal(null);
 
   const today = todayISO();
@@ -114,7 +115,9 @@ export default function Hr() {
   const unmarked = weeklyOff ? 0 : staff.length - present - half - absent - onLeave;
   const pct = (n) => `${staff.length ? (n / staff.length) * 100 : 0}%`;
 
-  const openRun = Object.keys(s.payroll).sort().reverse().map((k) => ({ k, ...s.payroll[k] })).find((r) => !r.closed);
+  const lastMonth = shiftMonth(monthOf(today), -1);
+  const runKeys = Array.from(new Set([...Object.keys(s.payroll), lastMonth])).sort().reverse();
+  const openRun = runKeys.map((k) => ({ k, ...getRun(s, k) })).find((r) => !r.closed);
   const pending = s.leaves.filter((l) => l.status === "Pending");
 
   /* ----- employees ----- */
@@ -149,7 +152,7 @@ export default function Hr() {
     const empId = d.who.split(" - ")[0];
     const days = Number(d.days);
     if (!(days > 0)) return say("Number of days must be at least 1.", "warn");
-    if (!isDate(d.from)) return say("Write the first day as YYYY-MM-DD.", "warn");
+    if (!isDate(d.from)) return say("Choose the first day of leave.", "warn");
     const left = leaveTypes[d.type] - leaveUsed(s.leaves, empId, d.type);
     if (days > left) return say(`Only ${left} ${d.type.toLowerCase()} leave day(s) are left for this employee.`, "warn");
     setS((x) => addLeave(x, { id: nextId(x.leaves, "LV"), empId, type: d.type, from: d.from, days, reason: d.reason, status: "Pending" }));
@@ -311,7 +314,7 @@ export default function Hr() {
       <AdvanceModal form={at("advance")} onSubmit={saveAdvance} onClose={closeModal} />
       {at("ask") && <ConfirmDialog open title={m.title} message={m.message} confirmLabel={m.label} onConfirm={m.run} onCancel={closeModal} />}
 
-      <Toast toast={toast} onDone={() => setToast(null)} />
+      <Toast toast={toast} onDone={clearToast} />
     </div>
   );
 }

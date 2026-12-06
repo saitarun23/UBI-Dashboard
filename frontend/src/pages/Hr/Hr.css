@@ -169,10 +169,10 @@ button.hr-cell:disabled { cursor: default; opacity: 0.4; }
 .hr-slip-foot { margin: 12px 0 0; font-size: 11px; color: #6b6f8a; }
 
 @media print {
-  body * { visibility: hidden; }
-  .hr-slip, .hr-slip * { visibility: visible; }
-  .hr-slip { position: fixed; top: 0; left: 0; width: 100%; box-shadow: none; border-radius: 0; }
+  body * { visibility: hidden !important; }
+  .hr-slip, .hr-slip * { visibility: visible !important; }
+  .hr-slip { position: fixed; left: 0; top: 0; width: 100%; padding: 24px; background: #fff; }
+  .hr-slip * { color: #111827 !important; background: transparent !important; border-color: #d1d5db !important; }
 }
-
 @media (max-width: 1100px) { .hr-roll { grid-template-columns: 1fr; } .hr-roll-nums { flex-wrap: wrap; } }
 @media (max-width: 640px) { .hr-info, .hr-slip-grid, .hr-slip-cols { grid-template-columns: 1fr; } .hr-actions, .hr-actions .btn { width: 100%; } .hr-legend { margin-right: 0; } }

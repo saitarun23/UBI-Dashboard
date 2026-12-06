@@ -6,6 +6,7 @@ import { formatINR } from "../../data/dashboardData";
 import { todayISO, fmtShort } from "../../utils/dates";
 import {
   payrollSteps, payModes, approvers, getRun, computeLines, totals, monthName, monthCounts,
+  shiftMonth, monthOf,
   OT_RATE, PF_RATE, PF_CEILING, ESI_RATE, ESI_LIMIT,
 } from "../../data/hrData";
 import { setOt, nextStep, payRun, closeRun } from "../../data/hrActions";
@@ -21,8 +22,9 @@ const FORMS = {
 };
 
 export default function PayrollRun({ s, setS, say }) {
-  const months = Object.keys(s.payroll).sort().reverse();
-  const [month, setMonth] = useState(() => months.find((k) => !s.payroll[k].closed) || months[0]);
+  const lastMonth = shiftMonth(monthOf(todayISO()), -1);
+  const months = Array.from(new Set([...Object.keys(s.payroll), lastMonth])).sort().reverse();
+  const [month, setMonth] = useState(() => months.find((k) => !getRun(s, k).closed) || months[0]);
   const [view, setView] = useState(null); // null means "the step we are on"
   const [modal, setModal] = useState(null);
   const [slip, setSlip] = useState(null);
@@ -185,7 +187,7 @@ export default function PayrollRun({ s, setS, say }) {
         <div className="hr-chips">
           {months.map((k) => (
             <button key={k} type="button" className={`hr-chip ${k === month ? "on" : ""}`} onClick={() => switchMonth(k)}>
-              {monthName(k)}<em>{s.payroll[k].closed ? "Closed" : `Step ${s.payroll[k].step + 1}`}</em>
+              {monthName(k)}<em>{getRun(s, k).closed ? "Closed" : `Step ${getRun(s, k).step + 1}`}</em>
             </button>
           ))}
         </div>

@@ -15,17 +15,17 @@ const num = (v) => Number(v || 0).toLocaleString("en-IN", { maximumFractionDigit
 // Six arrow-shaped stage counters. Click one to filter the list.
 export function Funnel({ counts, values, active, onSelect }) {
   return (
-    <div className="fn" role="group" aria-label="Requests by stage">
+    <div className="pfn" role="group" aria-label="Requests by stage">
       {stages.map((s) => (
         <button
           key={s}
           type="button"
-          className={`fn-seg grad-${stageTone[s]} ${active === s ? "on" : ""} ${
+          className={`pfn-seg grad-${stageTone[s]} ${active === s ? "on" : ""} ${
             active && active !== s ? "dim" : ""
           }`}
           onClick={() => onSelect(active === s ? "" : s)}
         >
-          <span className="fn-name">{s}</span>
+          <span className="pfn-name">{s}</span>
           <strong>{counts[s] || 0}</strong>
           <small>{values[s] ? formatCompactINR(values[s]) : "No value"}</small>
         </button>
