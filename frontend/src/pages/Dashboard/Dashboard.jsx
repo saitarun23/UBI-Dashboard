@@ -39,8 +39,8 @@ import Panel from "../../components/common/Panel";
 import KpiCard from "../../components/common/KpiCard";
 import StatCard from "../../components/common/StatCard";
 import PageHeader from "../../components/common/PageHeader";
-import DataTable from "../../components/common/DataTable";
-import StatusBadge from "../../components/common/StatusBadge";
+// import DataTable from "../../components/common/DataTable";
+// import StatusBadge from "../../components/common/StatusBadge";
 
 import WorkflowGuide from "./WorkflowGuide";
 import {
@@ -124,7 +124,7 @@ export default function Dashboard() {
     <div className="dash">
       <PageHeader
         icon={LayoutDashboard}
-        title="Management Dashboard"
+        title="Hi! Urmila"
         description={`${today}. A simple summary of sales, factory, stock, money and people.`}
       >
         <div className="dash-filters">
@@ -152,30 +152,8 @@ export default function Dashboard() {
         <BellRing size={20} />
         <p>
           <b>Needs your attention today:</b> {statValue("jobs")} delayed jobs,{" "}
-          {statValue("machines")} machines down and {statValue("approvals")} approvals waiting.
+          {statValue("machines")} machines down and {statValue("stock")} materials low on stock.
         </p>
-      </div>
-
-      <WorkflowGuide />
-
-      <div className="grid-kpi">
-        {heroKpis.map((k) => (
-          <KpiCard key={k.id} {...k} />
-        ))}
-      </div>
-
-      <div className="stats-grid">
-        {quickStats.map((s) => (
-          <StatCard
-            key={s.id}
-            icon={statIcons[s.icon]}
-            tone={s.tone}
-            value={s.value}
-            label={s.label}
-            help={s.help}
-            to={s.to}
-          />
-        ))}
       </div>
 
       <div className="grid-row">
@@ -338,8 +316,31 @@ export default function Dashboard() {
           </div>
         </Panel>
       </div>
+      
+      <WorkflowGuide />
 
-      <div className="grid-row">
+        <div className="grid-kpi">
+        {heroKpis.map((k) => (
+          <KpiCard key={k.id} {...k} />
+        ))}
+      </div>
+
+      <div className="stats-grid">
+        {quickStats.map((s) => (
+          <StatCard
+            key={s.id}
+            icon={statIcons[s.icon]}
+            tone={s.tone}
+            value={s.value}
+            label={s.label}
+            help={s.help}
+            to={s.to}
+          />
+        ))}
+      </div>
+
+
+    {/*  <div className="grid-row">
         <Panel
           title="Jobs That Need Attention"
           subtitle="Late or stopped production jobs"
@@ -468,6 +469,7 @@ export default function Dashboard() {
           </ul>
         </Panel>
       </div>
+      */}
     </div>
   );
 }

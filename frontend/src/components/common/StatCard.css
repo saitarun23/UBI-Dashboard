@@ -16,25 +16,53 @@
 .stat-bg-amber  { background: var(--c-orange); }
 .stat-bg-green  { background: var(--c-green); }
 
+/* the link is the clipping box, so the info popup is never cut off */
 .stat-link {
+  position: relative;
   display: flex;
-  align-items: center;
-  gap: 14px;
-  padding: 16px 42px 16px 16px;
+  flex-direction: column;
+  gap: 6px;
+  height: 100%;
+  min-height: 190px;
+  padding: 20px;
+  border-radius: var(--radius);
+  overflow: hidden;
+  color: inherit;
 }
+
+/* big soft circle in the corner, same as the KPI cards */
+/* .stat-link::after {
+  content: "";
+  position: absolute;
+  right: -40px;
+  bottom: -60px;
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+} */
 
 .stat .infotip {
   position: absolute;
-  top: 10px;
-  right: 10px;
+  top: 14px;
+  right: 14px;
   margin: 0;
   color: #fff;
+  z-index: 2;
+}
+
+.stat-top {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-right: 34px;
 }
 
 .stat-icon {
-  width: 42px;
-  height: 42px;
-  border-radius: 12px;
+  width: 46px;
+  height: 46px;
+  border-radius: 13px;
   background: rgba(255, 255, 255, 0.22);
   color: #fff;
   display: inline-flex;
@@ -43,32 +71,55 @@
   flex-shrink: 0;
 }
 
-.stat-text {
-  min-width: 0;
+.stat-label {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #fff;
 }
 
-.stat-text strong {
+.stat-value {
   display: block;
-  font-size: 22px;
+  margin-top: 10px;
+  font-size: 44px;
   font-weight: 800;
-  line-height: 1.1;
+  line-height: 1;
+  letter-spacing: -0.5px;
 }
 
-.stat-text span {
-  font-size: 12.5px;
+.stat-sub {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
   color: rgba(255, 255, 255, 0.9);
+}
+
+.stat-chip {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  margin-top: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.22);
+  font-size: 12.5px;
+  font-weight: 700;
+  color: #fff;
 }
 
 @media (max-width: 560px) {
   .stat-link {
-    gap: 10px;
-    padding: 12px 34px 12px 12px;
+    min-height: 160px;
+    padding: 16px;
   }
   .stat-icon {
-    width: 36px;
-    height: 36px;
+    width: 40px;
+    height: 40px;
   }
-  .stat-text strong {
-    font-size: 19px;
+  .stat-value {
+    font-size: 36px;
   }
 }

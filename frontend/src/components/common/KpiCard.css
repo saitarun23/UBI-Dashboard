@@ -19,7 +19,7 @@
   pointer-events: none;
 }
 
-.kpi-deco::after {
+/* .kpi-deco::after {
   content: "";
   position: absolute;
   right: -30px;
@@ -28,7 +28,7 @@
   height: 130px;
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.08);
-}
+} */
 
 .kpi-purple {
   background: var(--grad-purple);

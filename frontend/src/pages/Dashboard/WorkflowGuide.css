@@ -1,3 +1,7 @@
+/* ============================================================
+   WorkflowGuide.css  -  full colour step cards
+   ============================================================ */
+
 .guide {
   background: var(--surface);
   border: 1px solid var(--border);
@@ -15,6 +19,7 @@
   border: 0;
   text-align: left;
   color: var(--text-soft);
+  cursor: pointer;
 }
 
 .guide-title {
@@ -57,6 +62,8 @@
   gap: 20px;
 }
 
+/* ---------- Step cards ---------- */
+
 .guide-steps {
   list-style: none;
   margin: 0;
@@ -66,6 +73,17 @@
   gap: 12px;
 }
 
+/* Card colour per step: --c1 is the dark shade, --c2 is the bright shade.
+   Change only these values to recolour a card. */
+.guide-steps li:nth-child(1) { --c1: #0e7490; --c2: #06b6d4; } /* Customer Enquiry    - cyan   */
+.guide-steps li:nth-child(2) { --c1: #1d4ed8; --c2: #3b82f6; } /* Costing, Quotation  - blue   */
+.guide-steps li:nth-child(3) { --c1: #7e22ce; --c2: #a855f7; } /* Sales Order         - purple */
+.guide-steps li:nth-child(4) { --c1: #a21caf; --c2: #d946ef; } /* Production Planning - pink   */
+.guide-steps li:nth-child(5) { --c1: #c2410c; --c2: #ea580c; } /* Production          - orange */
+.guide-steps li:nth-child(6) { --c1: #047857; --c2: #10b981; } /* Quality Check       - green  */
+.guide-steps li:nth-child(7) { --c1: #0f766e; --c2: #14b8a6; } /* Dispatch            - teal   */
+.guide-steps li:nth-child(8) { --c1: #b45309; --c2: #d97706; } /* Invoice, Payment    - gold   */
+
 .guide-step {
   position: relative;
   height: 100%;
@@ -73,23 +91,27 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  background: var(--surface-2);
-  border: 1px solid var(--border);
   border-radius: 12px;
-  transition: border-color 0.15s;
+  border: 0;
+  background: linear-gradient(145deg, var(--c1, #4c1d95), var(--c2, #8b5cf6));
+  color: #ffffff;
+  transition: transform 0.15s ease, filter 0.15s ease;
 }
 
-.guide-step:hover {
-  border-color: var(--primary);
+.guide-step:hover,
+.guide-step:focus-visible {
+  transform: translateY(-2px);
+  filter: brightness(1.1);
 }
 
 .guide-step strong {
   font-size: 13.5px;
+  color: #ffffff;
 }
 
 .guide-text {
   font-size: 12px;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.88);
   line-height: 1.5;
 }
 
@@ -101,19 +123,21 @@
   font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--muted);
+  color: rgba(255, 255, 255, 0.85);
 }
 
 .guide-icon {
   width: 38px;
   height: 38px;
   border-radius: 11px;
-  background: var(--primary-soft);
-  color: var(--pink);
+  background: rgba(255, 255, 255, 0.2);
+  color: #ffffff;
   display: inline-flex;
   align-items: center;
   justify-content: center;
 }
+
+/* ---------- Legends ---------- */
 
 .guide-sub {
   margin-bottom: 10px;
@@ -163,18 +187,12 @@
   border-radius: 50%;
   flex-shrink: 0;
 }
-.dot-green {
-  background: var(--green);
-}
-.dot-amber {
-  background: var(--amber);
-}
-.dot-red {
-  background: var(--red);
-}
-.dot-purple {
-  background: var(--primary);
-}
+.dot-green  { background: var(--green); }
+.dot-amber  { background: var(--amber); }
+.dot-red    { background: var(--red); }
+.dot-purple { background: var(--primary); }
+
+/* ---------- Responsive ---------- */
 
 @media (max-width: 1100px) {
   .guide-steps {
@@ -191,5 +209,15 @@
   }
   .guide-steps {
     grid-template-columns: 1fr;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .guide-step {
+    transition: none;
+  }
+  .guide-step:hover,
+  .guide-step:focus-visible {
+    transform: none;
   }
 }

@@ -40,14 +40,14 @@ export default function WorkflowGuide() {
                       <Icon size={20} />
                     </span>
                     <strong>{s.title}</strong>
-                    <span className="guide-text">{s.text}</span>
+                    {/* <span className="guide-text">{s.text}</span> */}
                   </Link>
                 </li>
               );
             })}
           </ol>
 
-          <div>
+          {/* <div>
             <p className="guide-sub">What the colours mean</p>
             <div className="legend-grid">
               {colourGuide.map((c) => (
@@ -60,7 +60,7 @@ export default function WorkflowGuide() {
                 </div>
               ))}
             </div>
-          </div>
+          </div> */}
 
           <div>
             <p className="guide-sub">What the icons mean</p>

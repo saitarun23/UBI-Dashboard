@@ -47,18 +47,18 @@ export const navigation = [
         icon: Briefcase,
         description: "Customers, enquiries, quotations and sales orders.",
       },
-      {
-        label: "Estimation & Costing",
-        path: "/estimation",
-        icon: Calculator,
-        description: "Material, process and tooling cost calculation.",
-      },
-      {
-        label: "Product & Artwork",
-        path: "/products",
-        icon: Boxes,
-        description: "Product master, BOM and artwork approvals.",
-      },
+      // {
+      //   label: "Estimation & Costing",
+      //   path: "/estimation",
+      //   icon: Calculator,
+      //   description: "Material, process and tooling cost calculation.",
+      // },
+      // {
+      //   label: "Product & Artwork",
+      //   path: "/products",
+      //   icon: Boxes,
+      //   description: "Product master, BOM and artwork approvals.",
+      // },
       {
         label: "Production Planning",
         path: "/planning",
@@ -78,10 +78,10 @@ export const navigation = [
           "Extrusion, printing, lamination, curing, slitting, pouching, packing.",
       },
       {
-        label: "Cylinder & Plates",
+        label: "Cylinder & Rubbers",
         path: "/tooling",
         icon: Layers,
-        description: "Cylinder sets, flexo plates, issue, return and repair.",
+        description: "Cylinder sets, issue, return and repair.",
       },
       {
         label: "Inventory & Warehouse",
