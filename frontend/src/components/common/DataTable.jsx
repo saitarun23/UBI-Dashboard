@@ -1,6 +1,6 @@
 import "./DataTable.css";
 
-export default function DataTable({ columns, rows, rowKey = "id" }) {
+export default function DataTable({ columns, rows, rowKey = "id", onRowClick, activeKey }) {
   const getKey = typeof rowKey === "function" ? rowKey : (r) => r[rowKey];
 
   return (
@@ -15,7 +15,13 @@ export default function DataTable({ columns, rows, rowKey = "id" }) {
         </thead>
         <tbody>
           {rows.map((r) => (
-            <tr key={getKey(r)}>
+            <tr
+              key={getKey(r)}
+              className={`${onRowClick ? "clickable" : ""} ${
+                activeKey != null && getKey(r) === activeKey ? "active" : ""
+              }`}
+              onClick={onRowClick ? () => onRowClick(r) : undefined}
+            >
               {columns.map((c) => (
                 <td key={c.key} data-label={c.label} className={c.className || ""}>
                   {c.render ? c.render(r[c.key], r) : r[c.key]}

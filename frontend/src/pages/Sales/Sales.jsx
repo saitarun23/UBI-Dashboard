@@ -38,7 +38,21 @@ import ConfirmDialog from "../../components/common/ConfirmDialog";
 import Toast from "../../components/common/Toast";
 import useCrud from "../../hooks/useCrud";
 import { nextId, todayShort } from "../../utils/ids";
-import { formatINR } from "../../data/dashboardData";
+import {
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  ResponsiveContainer,
+} from "recharts";
+import LiveBadge from "../../components/common/LiveBadge";
+import DetailPanel from "../../components/common/DetailPanel";
+import { formatINR, formatCompactINR } from "../../data/dashboardData";
 import { customers, enquiries, quotations, orders, enquiryStages } from "../../data/salesData";
 import "./Sales.css";
 
@@ -76,6 +90,22 @@ const orderProgress = {
   "In Production": 60,
   "Ready to Dispatch": 85,
   Dispatched: 100,
+};
+
+const tooltipStyle = {
+  background: "#0f1330",
+  border: "1px solid #252c52",
+  borderRadius: 10,
+  fontSize: 12,
+  color: "#e8eaf6",
+};
+const axisTick = { fill: "#8189b3", fontSize: 11 };
+const quoteHex = {
+  Draft: "#fbbf24",
+  Sent: "#a855f7",
+  Revised: "#3b82f6",
+  Approved: "#34d399",
+  Rejected: "#fb7185",
 };
 
 const steps = [
@@ -146,6 +176,7 @@ const steps = [
     addLabel: "Add Enquiry",
     getKey: keyById,
     labelOf: (r) => `${r.id} (${r.product})`,
+    flow: enquiryStages.slice(0, 6), // New ... Won (Lost is a separate button)
     help: "Requests from customers asking for a price. Each enquiry moves forward from New to Won or Lost. Use the stage buttons to filter.",
     fields: [
       { name: "customer", label: "Customer", type: "select", options: "customers", required: true },
@@ -205,6 +236,7 @@ const steps = [
     noun: "Quotation",
     addLabel: "Add Quotation",
     getKey: keyByIdRev,
+    flow: ["Draft", "Sent", "Approved"],
     labelOf: (r) => `${r.id} ${r.rev}`,
     help: "Price offers we sent. When a customer asks for changes we make a new revision (Rev 01, Rev 02). Old versions are never overwritten.",
     fields: [
@@ -249,6 +281,7 @@ const steps = [
     noun: "Order",
     addLabel: "Add Order",
     getKey: keyById,
+    flow: ["Confirmed", "In Production", "Ready to Dispatch", "Dispatched"],
     labelOf: (r) => `${r.id} (${r.product})`,
     help: "Confirmed orders. A sales order is created from the customer's purchase order, and it creates the job card for the factory.",
     fields: [
@@ -296,7 +329,6 @@ const steps = [
 ];
 
 export default function Sales() {
-  // One store per list. Each store has: rows, create, update, remove, reset
   const stores = {
     customers: useCrud(customers, keyById, "erp.sales.customers"),
     enquiries: useCrud(enquiries, keyById, "erp.sales.enquiries"),
@@ -304,17 +336,37 @@ export default function Sales() {
     orders: useCrud(orders, keyById, "erp.sales.orders"),
   };
 
-  const [tab, setTab] = useState("customers");
+  const [tab, setTab] = useState("enquiries");
   const [view, setView] = useState("cards");
   const [query, setQuery] = useState("");
   const [stage, setStage] = useState("All");
+  const [selectedKey, setSelectedKey] = useState(null);
   const [form, setForm] = useState(null); // { mode: "create" | "edit", initial: {...} }
   const [toDelete, setToDelete] = useState(null);
   const [toast, setToast] = useState(null);
+  const [activity, setActivity] = useState([]);
   const clearToast = useCallback(() => setToast(null), []);
 
   const active = steps.find((s) => s.id === tab);
   const store = stores[tab];
+
+  // The record shown in the side panel (always the latest saved version)
+  const selected =
+    selectedKey === null ? null : store.rows.find((r) => active.getKey(r) === selectedKey) || null;
+
+  // Live activity log: newest first, keep the last 8
+  const log = (text, tone = "ok") =>
+    setActivity((list) =>
+      [
+        {
+          id: `${Date.now()}-${list.length}`,
+          time: new Date().toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+          text,
+          tone,
+        },
+        ...list,
+      ].slice(0, 8)
+    );
 
   // Customer drop-down list for enquiry, quotation and order forms
   const customerNames = stores.customers.rows.map((c) => c.name);
@@ -322,7 +374,7 @@ export default function Sales() {
     f.options === "customers" ? { ...f, options: customerNames } : f
   );
 
-  // R: read, filter and search
+  // Read, filter and search
   const rows = useMemo(() => {
     let list = store.rows;
     if (tab === "enquiries" && stage !== "All") {
@@ -335,40 +387,102 @@ export default function Sales() {
     return list;
   }, [store.rows, tab, stage, query]);
 
+  // Chart data
+  const ordersByCustomer = useMemo(() => {
+    const totals = {};
+    stores.orders.rows.forEach((o) => {
+      totals[o.customer] = (totals[o.customer] || 0) + o.value;
+    });
+    return Object.entries(totals)
+      .map(([name, value]) => ({ name, value }))
+      .sort((a, b) => b.value - a.value);
+  }, [stores.orders.rows]);
+
+  const quoteByStatus = useMemo(() => {
+    const totals = {};
+    stores.quotations.rows.forEach((q) => {
+      totals[q.status] = (totals[q.status] || 0) + q.amount;
+    });
+    return Object.entries(totals).map(([name, value]) => ({
+      name,
+      value,
+      color: quoteHex[name] || "#8189b3",
+    }));
+  }, [stores.quotations.rows]);
+
+  const pipeline = enquiryStages.map((s) => ({
+    stage: s,
+    count: stores.enquiries.rows.filter((e) => e.status === s).length,
+  }));
+  const pipeMax = Math.max(1, ...pipeline.map((p) => p.count));
+
+  // Numbers for the stat cards
+  const activeCustomers = stores.customers.rows.filter((c) => c.status === "Active").length;
+  const totalOwed = stores.customers.rows.reduce((sum, c) => sum + c.outstanding, 0);
+  const openEnquiries = stores.enquiries.rows.filter((e) => e.status !== "Won" && e.status !== "Lost").length;
+  const sentQuotes = stores.quotations.rows.filter((q) => q.status === "Sent");
+  const quotedValue = sentQuotes.reduce((sum, q) => sum + q.amount, 0);
+  const runningOrders = stores.orders.rows.filter((o) => o.status !== "Dispatched");
+  const ordersValue = runningOrders.reduce((sum, o) => sum + o.value, 0);
+
   const changeStep = (id) => {
     setTab(id);
     setQuery("");
     setStage("All");
+    setSelectedKey(null);
   };
 
-  // C: open the empty form
-  const openCreate = () => setForm({ mode: "create", initial: active.blank(store.rows) });
+  // Jump to a tab (and optionally an enquiry stage) and scroll to the work area
+  const jump = (id, stg = "All") => {
+    changeStep(id);
+    setStage(stg);
+    document.getElementById("sales-work")?.scrollIntoView({ behavior: "smooth", block: "start" });
+  };
 
-  // U: open the form with the record's values
+  const openCreate = () => setForm({ mode: "create", initial: active.blank(store.rows) });
   const openEdit = (row) => setForm({ mode: "edit", initial: row });
 
-  // C + U: when Save is pressed
   const save = (values) => {
+    const merged = { ...form.initial, ...values };
     if (form.mode === "create") {
-      store.create({ ...form.initial, ...values });
+      store.create(merged);
+      setSelectedKey(active.getKey(merged));
       setToast({ kind: "ok", text: `${active.noun} added` });
+      log(`${active.labelOf(merged)} added`);
     } else {
       store.update(active.getKey(form.initial), values);
       setToast({ kind: "ok", text: `${active.noun} updated` });
+      log(`${active.labelOf(merged)} updated`);
     }
     setForm(null);
   };
 
-  // D: when "Yes, delete" is pressed
   const confirmDelete = () => {
-    store.remove(active.getKey(toDelete));
+    const gone = toDelete;
+    store.remove(active.getKey(gone));
+    setSelectedKey(null);
     setToDelete(null);
     setToast({ kind: "delete", text: `${active.noun} deleted` });
+    log(`${active.labelOf(gone)} deleted`, "delete");
+  };
+
+  // Move a record to a new status (used by the side panel buttons)
+  const moveTo = (row, status, tone = "ok") => {
+    store.update(active.getKey(row), { status });
+    setToast({ kind: tone, text: `${active.labelOf(row)} is now ${status}` });
+    log(`${active.labelOf(row)} is now ${status}`, tone);
+  };
+
+  const advance = (row) => {
+    const next = active.flow?.[active.flow.indexOf(row.status) + 1];
+    if (next) moveTo(row, next);
   };
 
   const resetAll = () => {
     Object.values(stores).forEach((s) => s.reset());
+    setSelectedKey(null);
     setToast({ kind: "ok", text: "Demo data restored" });
+    log("Demo data restored", "warn");
   };
 
   const columns = [
@@ -384,122 +498,303 @@ export default function Sales() {
 
   const stepList = steps.map((s) => ({ ...s, count: stores[s.id].rows.length }));
 
-  const activeCustomers = stores.customers.rows.filter((c) => c.status === "Active").length;
-  const openEnquiries = stores.enquiries.rows.filter((e) => e.status !== "Won" && e.status !== "Lost").length;
-  const quotesWaiting = stores.quotations.rows.filter((q) => q.status === "Sent").length;
-  const ordersRunning = stores.orders.rows.filter((o) => o.status !== "Dispatched").length;
-
   return (
     <div className="sales">
       <PageHeader
         icon={Briefcase}
         title="Sales and CRM"
-        description="Follow the 4 steps below, from knowing the customer to confirming the order."
+        description="See the whole sales pipeline at a glance, then open any record to move it forward."
       >
+        <LiveBadge />
         <button type="button" className="btn btn-ghost" onClick={resetAll}>
           <RotateCcw size={15} />
           Reset demo data
         </button>
       </PageHeader>
 
+      {/* 1. Big stat cards */}
       <div className="stats-grid">
-        <StatCard icon={Users} tone="green" value={activeCustomers} label="Active Customers"
-          help="Customers we are currently doing business with." />
-        <StatCard icon={MessageSquareText} tone="blue" value={openEnquiries} label="Open Enquiries"
-          help="Enquiries that are not yet won or lost. These need follow-up." />
-        <StatCard icon={FileText} tone="amber" value={quotesWaiting} label="Quotes Awaiting Reply"
-          help="Quotations sent to customers who have not answered yet." />
-        <StatCard icon={FileSignature} tone="purple" value={ordersRunning} label="Orders In Progress"
-          help="Confirmed orders that are not yet dispatched." />
+        <StatCard
+          icon={Users}
+          tone="green"
+          value={activeCustomers}
+          label="Active Customers"
+          sub={`${formatINR(totalOwed)} owed to us`}
+          chip="Open customers"
+          help="Customers we are currently doing business with."
+          onClick={() => jump("customers")}
+        />
+        <StatCard
+          icon={MessageSquareText}
+          tone="blue"
+          value={openEnquiries}
+          label="Open Enquiries"
+          sub="Waiting to be won or lost"
+          chip="View pipeline"
+          help="Enquiries that are not yet won or lost. These need follow-up."
+          onClick={() => jump("enquiries")}
+        />
+        <StatCard
+          icon={FileText}
+          tone="amber"
+          value={sentQuotes.length}
+          label="Quotes Awaiting Reply"
+          sub={`${formatINR(quotedValue)} quoted`}
+          chip="Follow up"
+          help="Quotations sent to customers who have not answered yet."
+          onClick={() => jump("quotations")}
+        />
+        <StatCard
+          icon={FileSignature}
+          tone="purple"
+          value={runningOrders.length}
+          label="Orders In Progress"
+          sub={`${formatINR(ordersValue)} order value`}
+          chip="Track orders"
+          help="Confirmed orders that are not yet dispatched."
+          onClick={() => jump("orders")}
+        />
       </div>
 
-      <StepFlow steps={stepList} activeId={tab} onSelect={changeStep} />
-
-      <div className="hint">
-        <Info size={16} />
-        <p>{active.help}</p>
-      </div>
-
-      <Panel>
-        <div className="toolbar">
-          <label className="search">
-            <Search size={16} />
-            <input
-              type="text"
-              value={query}
-              onChange={(e) => setQuery(e.target.value)}
-              placeholder={`Search ${active.title.toLowerCase()}...`}
-            />
-          </label>
-          <div className="toolbar-right">
-            <span className="count">{rows.length} shown</span>
-            <div className="view-toggle" role="group" aria-label="Change view">
-              <button
-                className={`vt ${view === "cards" ? "active" : ""}`}
-                onClick={() => setView("cards")}
-                title="Card view"
-              >
-                <LayoutGrid size={15} />
-                Cards
+      {/* 2. Pipeline */}
+      <Panel
+        title="Sales Pipeline"
+        subtitle="Where every enquiry stands right now. Click a stage to open it."
+        help="Each tile counts the enquiries at that stage. The bar compares it with the busiest stage."
+      >
+        <ol className="pipe">
+          {pipeline.map((p) => (
+            <li key={p.stage}>
+              <button type="button" className="pipe-step" onClick={() => jump("enquiries", p.stage)}>
+                <span className="pipe-count">{p.count}</span>
+                <span className="pipe-name">{p.stage}</span>
+                <span className="pipe-bar">
+                  <i className={`grad-${stageColor[p.stage]}`} style={{ width: `${(p.count / pipeMax) * 100}%` }} />
+                </span>
               </button>
-              <button
-                className={`vt ${view === "table" ? "active" : ""}`}
-                onClick={() => setView("table")}
-                title="Table view"
-              >
-                <List size={15} />
-                Table
-              </button>
-            </div>
-            <button type="button" className="btn btn-primary" onClick={openCreate}>
-              <Plus size={16} />
-              {active.addLabel}
-            </button>
+            </li>
+          ))}
+        </ol>
+      </Panel>
+
+      {/* 3. Charts and live activity */}
+      <div className="s-row">
+        <Panel
+          title="Order Value by Customer"
+          subtitle="Confirmed orders, in rupees"
+          help="Which customers bring the most order value right now."
+        >
+          <div className="s-chart">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={ordersByCustomer} layout="vertical" margin={{ top: 4, right: 12, left: 4, bottom: 0 }}>
+                <defs>
+                  <linearGradient id="sBar" x1="0" y1="0" x2="1" y2="0">
+                    <stop offset="0%" stopColor="#8f5cf6" />
+                    <stop offset="100%" stopColor="#22d3ee" />
+                  </linearGradient>
+                </defs>
+                <CartesianGrid stroke="#252c52" strokeDasharray="3 3" horizontal={false} />
+                <XAxis
+                  type="number"
+                  tick={axisTick}
+                  axisLine={false}
+                  tickLine={false}
+                  tickFormatter={(v) => `${v / 100000}L`}
+                />
+                <YAxis type="category" dataKey="name" width={110} tick={axisTick} axisLine={false} tickLine={false} />
+                <Tooltip
+                  contentStyle={tooltipStyle}
+                  formatter={(v) => formatINR(v)}
+                  cursor={{ fill: "rgba(168,85,247,0.08)" }}
+                />
+                <Bar dataKey="value" name="Order value" fill="url(#sBar)" radius={[0, 6, 6, 0]} barSize={18} />
+              </BarChart>
+            </ResponsiveContainer>
           </div>
+        </Panel>
+
+        <Panel
+          title="Quotation Value"
+          subtitle="Split by status"
+          help="How much money sits in each kind of quotation: draft, sent, revised, approved or rejected."
+        >
+          <div className="s-donut">
+            <div className="s-donut-chart">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={quoteByStatus} dataKey="value" innerRadius={44} outerRadius={68} paddingAngle={3} stroke="none">
+                    {quoteByStatus.map((q) => (
+                      <Cell key={q.name} fill={q.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip contentStyle={tooltipStyle} formatter={(v) => formatINR(v)} />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <ul className="s-legend">
+              {quoteByStatus.map((q) => (
+                <li key={q.name}>
+                  <span className="s-ring" style={{ borderColor: q.color }} />
+                  <span>{q.name}</span>
+                  <b>{formatCompactINR(q.value)}</b>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Panel>
+
+        <Panel
+          title="Live Activity"
+          subtitle="Every change you make appears here"
+          help="A running log of what just happened on this page, newest first."
+        >
+          {activity.length === 0 ? (
+            <p className="feed-empty">
+              Nothing yet. Open an enquiry and press "Move to next stage" to see it appear here.
+            </p>
+          ) : (
+            <ul className="feed">
+              {activity.map((a) => (
+                <li key={a.id} className={`feed-${a.tone}`}>
+                  <i className="feed-dot" />
+                  <div>
+                    <span>{a.text}</span>
+                    <time>{a.time}</time>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
+
+      {/* 4. Work area */}
+      <div id="sales-work" className="sales-work">
+        <StepFlow steps={stepList} activeId={tab} onSelect={changeStep} />
+
+        <div className="hint">
+          <Info size={16} />
+          <p>{active.help}</p>
         </div>
 
-        {tab === "enquiries" && (
-          <div className="chips">
-            {["All", ...enquiryStages].map((s) => (
-              <button
-                key={s}
-                className={`chip ${stage === s ? "active" : ""}`}
-                onClick={() => setStage(s)}
-              >
-                {s}
-                <b>
-                  {s === "All"
-                    ? stores.enquiries.rows.length
-                    : stores.enquiries.rows.filter((e) => e.status === s).length}
-                </b>
-              </button>
-            ))}
-          </div>
-        )}
-
-        {rows.length === 0 ? (
-          <div className="empty">
-            <p>No records found.</p>
-            <button type="button" className="btn btn-primary" onClick={openCreate}>
-              <Plus size={16} />
-              {active.addLabel}
-            </button>
-          </div>
-        ) : view === "cards" ? (
-          <div className="rc-grid">
-            {rows.map((r) => (
-              <RecordCard
-                key={active.getKey(r)}
-                {...active.card(r)}
-                onEdit={() => openEdit(r)}
-                onDelete={() => setToDelete(r)}
+        <Panel>
+          <div className="toolbar">
+            <label className="search">
+              <Search size={16} />
+              <input
+                type="text"
+                value={query}
+                onChange={(e) => setQuery(e.target.value)}
+                placeholder={`Search ${active.title.toLowerCase()}...`}
               />
-            ))}
+            </label>
+            <div className="toolbar-right">
+              <span className="count">{rows.length} shown</span>
+              <div className="view-toggle" role="group" aria-label="Change view">
+                <button
+                  className={`vt ${view === "cards" ? "active" : ""}`}
+                  onClick={() => setView("cards")}
+                  title="Card view"
+                >
+                  <LayoutGrid size={15} />
+                  Cards
+                </button>
+                <button
+                  className={`vt ${view === "table" ? "active" : ""}`}
+                  onClick={() => setView("table")}
+                  title="Table view"
+                >
+                  <List size={15} />
+                  Table
+                </button>
+              </div>
+              <button type="button" className="btn btn-primary" onClick={openCreate}>
+                <Plus size={16} />
+                {active.addLabel}
+              </button>
+            </div>
           </div>
-        ) : (
-          <DataTable columns={columns} rows={rows} rowKey={active.getKey} />
-        )}
-      </Panel>
+
+          {tab === "enquiries" && (
+            <div className="chips">
+              {["All", ...enquiryStages].map((s) => (
+                <button
+                  key={s}
+                  className={`chip ${stage === s ? "active" : ""}`}
+                  onClick={() => setStage(s)}
+                >
+                  {s}
+                  <b>
+                    {s === "All"
+                      ? stores.enquiries.rows.length
+                      : stores.enquiries.rows.filter((e) => e.status === s).length}
+                  </b>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {rows.length === 0 ? (
+            <div className="empty">
+              <p>No records found.</p>
+              <button type="button" className="btn btn-primary" onClick={openCreate}>
+                <Plus size={16} />
+                {active.addLabel}
+              </button>
+            </div>
+          ) : (
+            <div className={`split ${selected ? "has-detail" : ""}`}>
+              <div className="split-list">
+                {view === "cards" ? (
+                  <div className="rc-grid">
+                    {rows.map((r) => {
+                      const key = active.getKey(r);
+                      return (
+                        <div
+                          key={key}
+                          className={`pick ${key === selectedKey ? "picked" : ""}`}
+                          onClick={() => setSelectedKey(key)}
+                        >
+                          <RecordCard
+                            {...active.card(r)}
+                            onEdit={() => openEdit(r)}
+                            onDelete={() => setToDelete(r)}
+                          />
+                        </div>
+                      );
+                    })}
+                  </div>
+                ) : (
+                  <DataTable
+                    columns={columns}
+                    rows={rows}
+                    rowKey={active.getKey}
+                    onRowClick={(r) => setSelectedKey(active.getKey(r))}
+                    activeKey={selectedKey}
+                  />
+                )}
+              </div>
+
+              {selected && (
+                <DetailPanel
+                  {...active.card(selected)}
+                  flow={active.flow}
+                  status={selected.status}
+                  onAdvance={() => advance(selected)}
+                  onLose={
+                    active.id === "enquiries" && !["Won", "Lost"].includes(selected.status)
+                      ? () => moveTo(selected, "Lost", "warn")
+                      : undefined
+                  }
+                  onEdit={() => openEdit(selected)}
+                  onDelete={() => setToDelete(selected)}
+                  onClose={() => setSelectedKey(null)}
+                />
+              )}
+            </div>
+          )}
+        </Panel>
+      </div>
 
       {/* Create / Edit window */}
       <Modal

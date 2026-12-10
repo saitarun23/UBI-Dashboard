@@ -3,7 +3,7 @@ import { ChevronRight } from "lucide-react";
 import InfoTip from "./InfoTip";
 import "./StatCard.css";
 
-export default function StatCard({ icon: Icon, tone = "purple", value, label, sub, chip, help, to }) {
+export default function StatCard({ icon: Icon, tone = "purple", value, label, sub, chip, help, to, onClick }) {
   const body = (
     <>
       <div className="stat-top">
@@ -33,7 +33,16 @@ export default function StatCard({ icon: Icon, tone = "purple", value, label, su
           {body}
         </Link>
       ) : (
-        <div className="stat-link">{body}</div>
+        <div
+          className="stat-link"
+          onClick={onClick}
+          role={onClick ? "button" : undefined}
+          tabIndex={onClick ? 0 : undefined}
+          onKeyDown={onClick ? (e) => e.key === "Enter" && onClick() : undefined}
+          style={onClick ? { cursor: "pointer" } : undefined}
+        >
+          {body}
+        </div>
       )}
       {help && <InfoTip text={help} title={label} align="end" />}
     </div>
